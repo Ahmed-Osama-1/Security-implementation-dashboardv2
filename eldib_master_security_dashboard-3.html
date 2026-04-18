@@ -1,0 +1,3126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Conditional Access Policy</title>
+
+    <style>
+      :root {
+        --color-background-primary: #1f1f1f;
+        --color-background-secondary: #2a2a2a;
+        --color-background-tertiary: #333;
+
+        --color-text-primary: #ffffff;
+        --color-text-secondary: #b3b3b3;
+        --color-text-tertiary: #888;
+
+        --color-border-tertiary: #3a3a3a;
+
+        --color-background-success: #1b5e20;
+        --color-text-success: #66bb6a;
+
+        --color-background-warning: #3e2723;
+        --color-text-warning: #ffb74d;
+
+        --color-background-danger: #3b0d0d;
+        --color-text-danger: #ef5350;
+
+        --color-background-info: #0d2b3b;
+        --color-text-info: #4fc3f7;
+
+        --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto;
+        --font-mono: monospace;
+      }
+
+      body {
+        background: #121212;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: var(--font-sans);
+      }
+      .dash-hdr {
+        padding: 1rem 1.25rem 0.75rem;
+        border-bottom: 0.5px solid var(--color-border-tertiary);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .dash-title {
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--color-text-primary);
+      }
+      .dash-sub {
+        font-size: 12px;
+        color: var(--color-text-secondary);
+        margin-top: 2px;
+      }
+      .stat-row {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .stat {
+        background: var(--color-background-secondary);
+        border-radius: 6px;
+        padding: 4px 10px;
+        text-align: center;
+      }
+      .stat-n {
+        font-size: 17px;
+        font-weight: 500;
+        color: var(--color-text-primary);
+      }
+      .stat-l {
+        font-size: 10px;
+        color: var(--color-text-tertiary);
+        margin-top: 0;
+      }
+      .progress-strip {
+        padding: 10px 1.25rem;
+        border-bottom: 0.5px solid var(--color-border-tertiary);
+        background: var(--color-background-secondary);
+      }
+      .ps-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .ps-label {
+        font-size: 12px;
+        color: var(--color-text-secondary);
+        min-width: 100px;
+      }
+      .ps-bar {
+        flex: 1;
+        height: 8px;
+        background: var(--color-background-primary);
+        border-radius: 4px;
+        overflow: hidden;
+        border: 0.5px solid var(--color-border-tertiary);
+      }
+      .ps-fill {
+        height: 8px;
+        border-radius: 4px;
+        transition: width 0.4s;
+      }
+      .ps-pct {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--color-text-secondary);
+        min-width: 32px;
+        text-align: right;
+      }
+      .view-btns {
+        display: flex;
+        gap: 4px;
+        padding: 8px 1.25rem;
+        border-bottom: 0.5px solid var(--color-border-tertiary);
+        flex-wrap: wrap;
+      }
+      .vb {
+        font-size: 11px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        border: 0.5px solid var(--color-border-secondary);
+        background: var(--color-background-primary);
+        color: var(--color-text-secondary);
+      }
+      .vb.active {
+        background: var(--color-background-info);
+        border-color: var(--color-border-info);
+        color: var(--color-text-info);
+        font-weight: 500;
+      }
+      .main {
+        padding: 0.75rem 1.25rem 1.25rem;
+      }
+      .phase-block {
+        margin-bottom: 14px;
+        border: 0.5px solid var(--color-border-tertiary);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .ph-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        cursor: pointer;
+        background: var(--color-background-secondary);
+      }
+      .ph-head:hover {
+        background: var(--color-background-secondary);
+      }
+      .ph-num {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 500;
+        flex-shrink: 0;
+        color: #fff;
+      }
+      .ph-info {
+        flex: 1;
+      }
+      .ph-name {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--color-text-primary);
+      }
+      .ph-sub {
+        font-size: 11px;
+        color: var(--color-text-secondary);
+        margin-top: 1px;
+      }
+      .ph-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .ph-prog {
+        font-size: 11px;
+        color: var(--color-text-tertiary);
+      }
+      .ph-mini-bar {
+        width: 60px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--color-background-primary);
+      }
+      .ph-mini-fill {
+        height: 4px;
+        border-radius: 2px;
+      }
+      .ph-chev {
+        font-size: 11px;
+        color: var(--color-text-tertiary);
+        transition: transform 0.2s;
+        margin-left: 2px;
+      }
+      .phase-block.open .ph-chev {
+        transform: rotate(180deg);
+      }
+      .ph-body {
+        display: none;
+        padding: 8px 12px 10px;
+      }
+      .phase-block.open .ph-body {
+        display: block;
+      }
+      .dep-note {
+        font-size: 11px;
+        color: var(--color-text-tertiary);
+        padding: 5px 8px;
+        background: var(--color-background-secondary);
+        border-radius: 5px;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .step-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .step-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 7px 9px;
+        border-radius: 7px;
+        border: 0.5px solid var(--color-border-tertiary);
+        background: var(--color-background-primary);
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .step-item:hover {
+        background: var(--color-background-secondary);
+      }
+      .step-item.done {
+        background: var(--color-background-success);
+        border-color: var(--color-border-success);
+      }
+      .step-item.done .st-name,
+      .step-item.done .st-desc {
+        color: var(--color-text-success);
+      }
+      .step-item.done .st-name {
+        text-decoration: line-through;
+        opacity: 0.7;
+      }
+      .chk {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        border: 0.5px solid var(--color-border-secondary);
+        background: var(--color-background-primary);
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 1px;
+        transition: all 0.15s;
+      }
+      .step-item.done .chk {
+        background: var(--color-background-success);
+        border-color: var(--color-border-success);
+      }
+      .chk-mark {
+        display: none;
+        font-size: 11px;
+        color: var(--color-text-success);
+        font-weight: 500;
+      }
+      .step-item.done .chk-mark {
+        display: block;
+      }
+      .st-body {
+        flex: 1;
+      }
+      .st-name {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--color-text-primary);
+      }
+      .st-desc {
+        font-size: 11px;
+        color: var(--color-text-secondary);
+        margin-top: 1px;
+        line-height: 1.4;
+      }
+      .st-right {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-shrink: 0;
+        flex-direction: column;
+        align-items: flex-end;
+      }
+      .st-badge {
+        font-size: 10px;
+        padding: 1px 6px;
+        border-radius: 8px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .b-ca {
+        background: var(--color-background-info);
+        color: var(--color-text-info);
+      }
+      .b-intune {
+        background: #e8f5e9;
+        color: #2e7d32;
+      }
+      .b-defender {
+        background: #fff3e0;
+        color: #e65100;
+      }
+      .b-dns {
+        background: #f3e5f5;
+        color: #6a1b9a;
+      }
+      .b-purview {
+        background: #e1f5fe;
+        color: #0277bd;
+      }
+      .b-entra {
+        background: #fce4ec;
+        color: #c62828;
+      }
+      .b-free {
+        background: var(--color-background-success);
+        color: var(--color-text-success);
+      }
+      @media (prefers-color-scheme: dark) {
+        .b-intune {
+          background: #1b3a1c;
+          color: #81c784;
+        }
+        .b-defender {
+          background: #3e2000;
+          color: #ffb74d;
+        }
+        .b-dns {
+          background: #2d1b3d;
+          color: #ce93d8;
+        }
+        .b-purview {
+          background: #01273a;
+          color: #81d4fa;
+        }
+        .b-entra {
+          background: #3b0b15;
+          color: #ef9a9a;
+        }
+      }
+      .st-effort {
+        font-size: 10px;
+        color: var(--color-text-tertiary);
+      }
+      .filter-row {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      .fr-btn {
+        font-size: 10px;
+        padding: 2px 8px;
+        border-radius: 10px;
+        cursor: pointer;
+        border: 0.5px solid var(--color-border-secondary);
+        background: var(--color-background-secondary);
+        color: var(--color-text-secondary);
+      }
+      .fr-btn.active {
+        background: var(--color-background-info);
+        border-color: var(--color-border-info);
+        color: var(--color-text-info);
+      }
+      .concept-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .concept-card {
+        border: 0.5px solid var(--color-border-tertiary);
+        border-radius: 8px;
+        padding: 10px 12px;
+        background: var(--color-background-primary);
+      }
+      .cc-title {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--color-text-primary);
+        margin-bottom: 6px;
+      }
+      .cc-row {
+        font-size: 11px;
+        color: var(--color-text-secondary);
+        padding: 3px 0;
+        border-bottom: 0.5px solid var(--color-border-tertiary);
+        display: flex;
+        gap: 6px;
+        align-items: flex-start;
+      }
+      .cc-row:last-child {
+        border-bottom: none;
+      }
+      .cc-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        margin-top: 4px;
+      }
+      .legend {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 6px 1.25rem;
+        border-top: 0.5px solid var(--color-border-tertiary);
+        font-size: 11px;
+        color: var(--color-text-tertiary);
+      }
+      .leg-item {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .leg-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+    </style>
+  </head>
+  <body>
+    <h2 class="sr-only">
+      Eldib & Co master security implementation dashboard with all phases,
+      steps, dependencies and progress tracking
+    </h2>
+
+    <div class="dash-hdr">
+      <div>
+        <div class="dash-title">
+          Eldib & Co — Security implementation dashboard
+        </div>
+        <div class="dash-sub">
+          M365 Business Premium · Full hardening roadmap · 9 phases · 54 steps
+        </div>
+      </div>
+      <div class="stat-row">
+        <div class="stat">
+          <div class="stat-n" id="stat-done">0</div>
+          <div class="stat-l">Done</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n" id="stat-left">47</div>
+          <div class="stat-l">Remaining</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n" id="stat-score">22</div>
+          <div class="stat-l">Est. score</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-strip">
+      <div class="ps-row">
+        <span class="ps-label">Overall progress</span>
+        <div class="ps-bar">
+          <div
+            class="ps-fill"
+            id="overall-bar"
+            style="width: 0%; background: #1d9e75"
+          ></div>
+        </div>
+        <span class="ps-pct" id="overall-pct">0%</span>
+      </div>
+    </div>
+
+    <div class="view-btns">
+      <button class="vb active" onclick="setView('phases', this)">
+        All phases
+      </button>
+      <button class="vb" onclick="setView('concepts', this)">
+        Concepts map
+      </button>
+      <button class="vb" onclick="setView('stepbystep', this)">
+        Step-by-step guide
+      </button>
+      <button class="vb" onclick="setView('pending', this)">
+        Not done only
+      </button>
+      <button class="vb" onclick="resetAll()">Reset progress</button>
+    </div>
+
+    <div class="main" id="main-view">
+      <div id="view-phases">
+        <div class="phase-block open" id="phase-0">
+          <div class="ph-head" onclick="togglePhase('phase-0')">
+            <div class="ph-num" style="background: #444441">0</div>
+            <div class="ph-info">
+              <div class="ph-name">Foundation — before touching anything</div>
+              <div class="ph-sub">
+                Day 1 · Must complete first · blocks all other phases
+              </div>
+            </div>
+            <div class="ph-right">
+              <div class="ph-mini-bar">
+                <div
+                  class="ph-mini-fill"
+                  id="bar-p0"
+                  style="width: 0%; background: #444441"
+                ></div>
+              </div>
+              <span class="ph-prog" id="prog-p0">0/3</span>
+              <span class="ph-chev">▾</span>
+            </div>
+          </div>
+          <div class="ph-body">
+            <div class="dep-note">No dependencies — start here</div>
+            <div class="step-list">
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p0')"
+                data-phase="p0"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Create 2 break-glass Global Admin accounts
+                  </div>
+                  <div class="st-desc">
+                    Cloud-only accounts · No MFA · Exclude from ALL CA policies
+                    · Store credentials in physical safe · Set login alert
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-entra">Entra ID</span
+                  ><span class="st-effort">15 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p0')"
+                data-phase="p0"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">Enable Unified Audit Log</div>
+                  <div class="st-desc">
+                    compliance.microsoft.com → Audit → Start recording user and
+                    admin activity
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-purview">Purview</span
+                  ><span class="st-effort">5 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p0')"
+                data-phase="p0"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Document your tenant ID and all admin accounts
+                  </div>
+                  <div class="st-desc">
+                    Keep a secure record of Tenant ID, break-glass credentials,
+                    and IT contact list for incident response
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-free">Free</span
+                  ><span class="st-effort">10 min</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="phase-block" id="phase-1">
+          <div class="ph-head" onclick="togglePhase('phase-1')">
+            <div class="ph-num" style="background: #185fa5">1</div>
+            <div class="ph-info">
+              <div class="ph-name">Identity & MFA — the backbone layer</div>
+              <div class="ph-sub">
+                Week 1 · Requires Phase 0 · Start in report-only
+              </div>
+            </div>
+            <div class="ph-right">
+              <div class="ph-mini-bar">
+                <div
+                  class="ph-mini-fill"
+                  id="bar-p1"
+                  style="width: 0%; background: #185fa5"
+                ></div>
+              </div>
+              <span class="ph-prog" id="prog-p1">0/8</span>
+              <span class="ph-chev">▾</span>
+            </div>
+          </div>
+          <div class="ph-body">
+            <div class="dep-note">
+              Depends on Phase 0 · Enable CA-003 first (admin MFA) · others
+              start report-only
+            </div>
+            <div class="step-list">
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p1')"
+                data-phase="p1"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    CA-003 — Require MFA for admin roles (ON immediately)
+                  </div>
+                  <div class="st-desc">
+                    All admin directory roles · All apps · Sign-in freq 4h ·
+                    Never persistent browser · No report-only — enable now
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-ca">CA Policy</span
+                  ><span class="st-effort">20 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p1')"
+                data-phase="p1"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    CA-001 — Block legacy authentication (report-only → week 1
+                    ON)
+                  </div>
+                  <div class="st-desc">
+                    All users · All apps · Client apps: Exchange ActiveSync +
+                    Other clients → Block. Monitor 7 days then turn ON
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-ca">CA Policy</span
+                  ><span class="st-effort">15 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p1')"
+                data-phase="p1"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    CA-002 — Require MFA all users (report-only → week 2 ON)
+                  </div>
+                  <div class="st-desc">
+                    All users · All apps · Exclude break-glass + service
+                    accounts · Monitor report-only logs before enabling
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-ca">CA Policy</span
+                  ><span class="st-effort">15 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p1')"
+                data-phase="p1"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    CA-008 — Sign-in frequency for admins
+                  </div>
+                  <div class="st-desc">
+                    Admin roles · Azure Management + Admin Portals: Every time ·
+                    Office 365: 4 hours · Never persistent browser
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-ca">CA Policy</span
+                  ><span class="st-effort">10 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p1')"
+                data-phase="p1"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Enable Self-Service Password Reset (SSPR)
+                  </div>
+                  <div class="st-desc">
+                    Entra ID → Password reset → All users · 2 auth methods
+                    required (Authenticator app + email)
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-entra">Entra ID</span
+                  ><span class="st-effort">10 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p1')"
+                data-phase="p1"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Configure Entra ID Password Protection
+                  </div>
+                  <div class="st-desc">
+                    Add company-specific banned words (Eldib, company terms) ·
+                    Lockout: 10 attempts, 120s duration
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-entra">Entra ID</span
+                  ><span class="st-effort">10 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p1')"
+                data-phase="p1"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Configure Named Location — Allowed Countries
+                  </div>
+                  <div class="st-desc">
+                    Entra ID → Security → Named locations → Countries → Add
+                    Egypt + any approved remote work countries
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-entra">Entra ID</span
+                  ><span class="st-effort">5 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p1')"
+                data-phase="p1"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    CA-005 — Block access from non-allowed countries
+                    (report-only → ON)
+                  </div>
+                  <div class="st-desc">
+                    All users · All apps · Condition: NOT in Allowed Countries
+                    named location → Block. Review 2 weeks then ON
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-ca">CA Policy</span
+                  ><span class="st-effort">10 min</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="phase-block" id="phase-2">
+          <div class="ph-head" onclick="togglePhase('phase-2')">
+            <div class="ph-num" style="background: #6a1b9a">2</div>
+            <div class="ph-info">
+              <div class="ph-name">
+                Email authentication — SPF · DKIM · DMARC
+              </div>
+              <div class="ph-sub">
+                Week 1 · Parallel with Phase 1 · DNS changes at registrar
+              </div>
+            </div>
+            <div class="ph-right">
+              <div class="ph-mini-bar">
+                <div
+                  class="ph-mini-fill"
+                  id="bar-p2"
+                  style="width: 0%; background: #6a1b9a"
+                ></div>
+              </div>
+              <span class="ph-prog" id="prog-p2">0/5</span>
+              <span class="ph-chev">▾</span>
+            </div>
+          </div>
+          <div class="ph-body">
+            <div class="dep-note">
+              Parallel to Phase 1 · No Entra/Intune dependencies · DNS changes
+              only
+            </div>
+            <div class="step-list">
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p2')"
+                data-phase="p2"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">Add SPF record to DNS</div>
+                  <div class="st-desc">
+                    DNS registrar → TXT record @ → v=spf1
+                    include:spf.protection.outlook.com -all · Verify with
+                    MXToolbox
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-dns">DNS</span
+                  ><span class="st-effort">10 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p2')"
+                data-phase="p2"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Enable DKIM in Defender portal + add CNAME records
+                  </div>
+                  <div class="st-desc">
+                    security.microsoft.com → DKIM → Enable for domain → Add 2
+                    CNAME records to DNS · Verify with Gmail header check
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-dns">DNS</span
+                  ><span class="st-effort">20 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p2')"
+                data-phase="p2"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Add DMARC record — p=none (monitor phase)
+                  </div>
+                  <div class="st-desc">
+                    DNS TXT _dmarc → v=DMARC1; p=none;
+                    rua=mailto:dmarc-reports@eldib.com; fo=1; · Run 2 weeks
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-dns">DNS</span
+                  ><span class="st-effort">5 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p2')"
+                data-phase="p2"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Configure Defender email security policies
+                  </div>
+                  <div class="st-desc">
+                    Anti-phishing (threshold 3, impersonation protection) · Safe
+                    Attachments (block + redirect) · Safe Links · Anti-spam (ZAP
+                    on) · DMARC reports to dmarc-reports mailbox
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-defender">Defender</span
+                  ><span class="st-effort">30 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p2')"
+                data-phase="p2"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Upgrade DMARC to p=quarantine then p=reject
+                  </div>
+                  <div class="st-desc">
+                    After 2 weeks monitoring reports → p=quarantine · After 2
+                    more weeks with no legitimate failures → p=reject
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-dns">DNS</span
+                  ><span class="st-effort">5 min</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="phase-block" id="phase-3">
+          <div class="ph-head" onclick="togglePhase('phase-3')">
+            <div class="ph-num" style="background: #639922">3</div>
+            <div class="ph-info">
+              <div class="ph-name">
+                Device enrollment — Entra ID join + Intune
+              </div>
+              <div class="ph-sub">
+                Week 2-3 · Requires Phase 1 complete · Pilot 3 devices first
+              </div>
+            </div>
+            <div class="ph-right">
+              <div class="ph-mini-bar">
+                <div
+                  class="ph-mini-fill"
+                  id="bar-p3"
+                  style="width: 0%; background: #639922"
+                ></div>
+              </div>
+              <span class="ph-prog" id="prog-p3">0/7</span>
+              <span class="ph-chev">▾</span>
+            </div>
+          </div>
+          <div class="ph-body">
+            <div class="dep-note">
+              Requires Phase 1 (MFA must be ON before device join) · Do NOT
+              tighten CA-004 until 90%+ devices enrolled
+            </div>
+            <div class="step-list">
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p3')"
+                data-phase="p3"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">Configure Entra ID device settings</div>
+                  <div class="st-desc">
+                    Entra ID → Devices → Device settings · Join allowed: IT
+                    Admins group · Require MFA to join: Yes · Local admin: None
+                    (use LAPS)
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-entra">Entra ID</span
+                  ><span class="st-effort">10 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p3')"
+                data-phase="p3"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Create Intune enrollment restrictions
+                  </div>
+                  <div class="st-desc">
+                    Block personally-owned Windows devices · Allow corporate
+                    Windows · Min OS: Win10 21H2
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-intune">Intune</span
+                  ><span class="st-effort">10 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p3')"
+                data-phase="p3"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">Create Windows compliance policy</div>
+                  <div class="st-desc">
+                    Intune → Devices → Compliance · BitLocker required · Secure
+                    Boot · Defender on · Min OS Win10 21H2 · Firewall ·
+                    Antivirus · TPM
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-intune">Intune</span
+                  ><span class="st-effort">20 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p3')"
+                data-phase="p3"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Create iOS + Android compliance policies
+                  </div>
+                  <div class="st-desc">
+                    iOS: min iOS 16, jailbreak block, alphanumeric PIN ≥6, 5-min
+                    lock · Android: min Android 11, root block, Play Protect,
+                    SafetyNet certified, encryption required
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-intune">Intune</span
+                  ><span class="st-effort">20 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p3')"
+                data-phase="p3"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Pilot: join 3 test laptops to Entra ID
+                  </div>
+                  <div class="st-desc">
+                    Settings → Accounts → Access work or school → Connect → Join
+                    to Azure AD · Verify dsregcmd /status shows AzureAdJoined:
+                    YES
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-free">Pilot</span
+                  ><span class="st-effort">30 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p3')"
+                data-phase="p3"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Roll out Entra ID join to all laptops
+                  </div>
+                  <div class="st-desc">
+                    For existing: IT joins each device manually. For new
+                    devices: set up Windows Autopilot. Target: all enrolled
+                    within 2 weeks. Communicate to users 1 week before.
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-entra">Entra ID</span
+                  ><span class="st-effort">2 weeks</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p3')"
+                data-phase="p3"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Configure Entra ID LAPS — local admin password rotation
+                  </div>
+                  <div class="st-desc">
+                    Intune → Endpoint security → Account protection → LAPS ·
+                    Password age: 30 days · Full complexity · Retrieve
+                    per-device from Entra ID portal
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-intune">Intune</span
+                  ><span class="st-effort">15 min</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="phase-block" id="phase-4">
+          <div class="ph-head" onclick="togglePhase('phase-4')">
+            <div class="ph-num" style="background: #0f6e56">4</div>
+            <div class="ph-info">
+              <div class="ph-name">
+                Data protection — OneDrive + storage lockdown + MAM
+              </div>
+              <div class="ph-sub">
+                Week 2-3 · Parallel with Phase 3 · Before tightening CA-004
+              </div>
+            </div>
+            <div class="ph-right">
+              <div class="ph-mini-bar">
+                <div
+                  class="ph-mini-fill"
+                  id="bar-p4"
+                  style="width: 0%; background: #0f6e56"
+                ></div>
+              </div>
+              <span class="ph-prog" id="prog-p4">0/7</span>
+              <span class="ph-chev">▾</span>
+            </div>
+          </div>
+          <div class="ph-body">
+            <div class="dep-note">
+              Requires Phase 3 (devices enrolled) · Deploy KFM before tightening
+              CA-004
+            </div>
+            <div class="step-list">
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p4')"
+                data-phase="p4"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Deploy OneDrive KFM policy (Intune Settings Catalog)
+                  </div>
+                  <div class="st-desc">
+                    Silently redirect Desktop + Documents + Pictures to OneDrive
+                    · Enable Files On-Demand · Auto sign-in with Windows
+                    credentials · Block personal OneDrive accounts · Block users
+                    from undoing redirect · Copy Tenant ID first
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-intune">Intune</span
+                  ><span class="st-effort">20 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p4')"
+                data-phase="p4"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Redirect Downloads folder via PowerShell script
+                  </div>
+                  <div class="st-desc">
+                    Intune → Devices → Scripts → Add PowerShell script to
+                    redirect Downloads to OneDrive\Downloads · Run in user
+                    context
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-intune">Intune</span
+                  ><span class="st-effort">15 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p4')"
+                data-phase="p4"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Deploy USB block policy (Intune Settings Catalog)
+                  </div>
+                  <div class="st-desc">
+                    Removable disks: deny write access · WPD devices: deny write
+                    · CD/DVD: deny write · All removable storage: deny all
+                    access
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-intune">Intune</span
+                  ><span class="st-effort">15 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p4')"
+                data-phase="p4"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Deploy Edge browser download control policy
+                  </div>
+                  <div class="st-desc">
+                    Default download dir: OneDrive\Downloads · Disable ask where
+                    to save · Block personal file sharing URLs (WeTransfer,
+                    GoFile, etc.)
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-intune">Intune</span
+                  ><span class="st-effort">15 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p4')"
+                data-phase="p4"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Create App Protection Policy iOS — Eldib-MAM-O365-Mobile
+                  </div>
+                  <div class="st-desc">
+                    Block copy/paste to unmanaged apps · Save only to OneDrive
+                    for Business · Block screenshots · Block backup to iCloud ·
+                    PIN 6+ chars · Wipe on 5 failed PINs · Target: Outlook,
+                    Teams, OneDrive, Office, SharePoint
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-intune">Intune MAM</span
+                  ><span class="st-effort">25 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p4')"
+                data-phase="p4"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Create App Protection Policy Android (same settings)
+                  </div>
+                  <div class="st-desc">
+                    Duplicate iOS MAM policy for Android · Block Google backup ·
+                    Same data transfer and PIN rules
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-intune">Intune MAM</span
+                  ><span class="st-effort">10 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p4')"
+                data-phase="p4"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Enable SharePoint unmanaged device restriction
+                  </div>
+                  <div class="st-desc">
+                    SharePoint Admin Center → Policies → Access control →
+                    Unmanaged devices → Allow limited, web-only access ·
+                    Required for CA-006 to work
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-purview">SharePoint</span
+                  ><span class="st-effort">5 min</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="phase-block" id="phase-5">
+          <div class="ph-head" onclick="togglePhase('phase-5')">
+            <div class="ph-num" style="background: #e65100">5</div>
+            <div class="ph-info">
+              <div class="ph-name">
+                Endpoint security — Defender for Business
+              </div>
+              <div class="ph-sub">
+                Week 3 · Requires devices enrolled (Phase 3) · ASR in audit
+                first
+              </div>
+            </div>
+            <div class="ph-right">
+              <div class="ph-mini-bar">
+                <div
+                  class="ph-mini-fill"
+                  id="bar-p5"
+                  style="width: 0%; background: #e65100"
+                ></div>
+              </div>
+              <span class="ph-prog" id="prog-p5">0/7</span>
+              <span class="ph-chev">▾</span>
+            </div>
+          </div>
+          <div class="ph-body">
+            <div class="dep-note">
+              Requires Phase 3 (devices enrolled) · ASR rules must run in Audit
+              2 weeks before switching to Block
+            </div>
+            <div class="step-list">
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p5')"
+                data-phase="p5"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">Deploy Defender Antivirus policy</div>
+                  <div class="st-desc">
+                    Cloud protection: High · Block at first sight · Behavior
+                    monitoring · Network protection: Block mode · PUA: Block ·
+                    Real-time protection · Daily quick scan 2AM · Update every
+                    4h
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-defender">Defender</span
+                  ><span class="st-effort">20 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p5')"
+                data-phase="p5"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">Enable Tamper Protection</div>
+                  <div class="st-desc">
+                    security.microsoft.com → Settings → Endpoints → Advanced
+                    features → Tamper protection: ON · Prevents malware
+                    disabling Defender
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-defender">Defender</span
+                  ><span class="st-effort">2 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p5')"
+                data-phase="p5"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Deploy Firewall policy (Domain + Private + Public profiles)
+                  </div>
+                  <div class="st-desc">
+                    All 3 profiles: Firewall enabled · Inbound: Block default ·
+                    Stealth mode: On · Public: Block unicast response · Web
+                    content filtering: Block adult, legal liability, malware,
+                    phishing, proxy bypass
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-defender">Defender</span
+                  ><span class="st-effort">20 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p5')"
+                data-phase="p5"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Onboard devices to EDR + set auto-remediation
+                  </div>
+                  <div class="st-desc">
+                    Intune → Endpoint security → EDR → Onboard policy ·
+                    Auto-investigation: Full auto-remediation · Expedite
+                    telemetry: On · Sample sharing: On
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-defender">Defender</span
+                  ><span class="st-effort">15 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p5')"
+                data-phase="p5"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Deploy ASR rules — critical 4 in Block immediately
+                  </div>
+                  <div class="st-desc">
+                    Block LSASS credential stealing · Block executable email
+                    attachments · Block untrusted USB executables · Block WMI
+                    persistence · Others in Audit mode first
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-defender">Defender</span
+                  ><span class="st-effort">20 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p5')"
+                data-phase="p5"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Switch remaining ASR rules to Block (after 2-week audit)
+                  </div>
+                  <div class="st-desc">
+                    Review ASR audit report in security.microsoft.com → Reports
+                    → Attack surface reduction · Switch Office macro rules +
+                    script rules to Block one by one
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-defender">Defender</span
+                  ><span class="st-effort">30 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p5')"
+                data-phase="p5"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Enable Controlled Folder Access — audit then Block
+                  </div>
+                  <div class="st-desc">
+                    Audit mode 2 weeks · Whitelist Office apps + Acrobat · Add
+                    custom paths (C:\EldibData\) · Switch to Block mode ·
+                    Ransomware protection for Documents, Desktop, Pictures
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-defender">Defender</span
+                  ><span class="st-effort">20 min</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="phase-block" id="phase-6">
+          <div class="ph-head" onclick="togglePhase('phase-6')">
+            <div class="ph-num" style="background: #185fa5">6</div>
+            <div class="ph-info">
+              <div class="ph-name">Advanced CA controls + device hardening</div>
+              <div class="ph-sub">
+                Week 4 · Requires 90%+ device compliance · Update CA-004
+              </div>
+            </div>
+            <div class="ph-right">
+              <div class="ph-mini-bar">
+                <div
+                  class="ph-mini-fill"
+                  id="bar-p6"
+                  style="width: 0%; background: #185fa5"
+                ></div>
+              </div>
+              <span class="ph-prog" id="prog-p6">0/7</span>
+              <span class="ph-chev">▾</span>
+            </div>
+          </div>
+          <div class="ph-body">
+            <div class="dep-note">
+              Requires Phase 3 + Phase 4 fully complete · Verify compliance in
+              Intune before updating CA-004
+            </div>
+            <div class="step-list">
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p6')"
+                data-phase="p6"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    CA-004 — Update grant: remove MFA fallback
+                  </div>
+                  <div class="st-desc">
+                    Change from (Compliant OR Hybrid joined OR MFA) to
+                    (Compliant OR Hybrid joined only) · Report-only 48h then ON
+                    · MFA still enforced by CA-002
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-ca">CA Policy</span
+                  ><span class="st-effort">10 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p6')"
+                data-phase="p6"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    CA-006 — App enforced restrictions for unmanaged devices
+                  </div>
+                  <div class="st-desc">
+                    Unmanaged device filter · SharePoint + Exchange Online →
+                    Session: App enforced restrictions + Never persistent
+                    browser · Requires SharePoint unmanaged device setting
+                    (Phase 4 step 7)
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-ca">CA Policy</span
+                  ><span class="st-effort">15 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p6')"
+                data-phase="p6"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    CA-009 — Never persistent browser on unmanaged devices
+                  </div>
+                  <div class="st-desc">
+                    All users · All apps · Filter: device not compliant and not
+                    hybrid joined → Session: Never persistent browser
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-ca">CA Policy</span
+                  ><span class="st-effort">10 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p6')"
+                data-phase="p6"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    CA-010 — Mobile app protection policy enforcement
+                  </div>
+                  <div class="st-desc">
+                    iOS + Android · Office 365 · Grant: Require approved client
+                    app AND require app protection policy · Requires Phase 4 MAM
+                    policies deployed first
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-ca">CA Policy</span
+                  ><span class="st-effort">10 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p6')"
+                data-phase="p6"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    CA-007 — Token protection on Windows (Block token theft)
+                  </div>
+                  <div class="st-desc">
+                    All users · Exchange + SharePoint · Windows platform ·
+                    Session: Require token protection · Verify devices are Entra
+                    joined with TPM before enabling
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-ca">CA Policy</span
+                  ><span class="st-effort">10 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p6')"
+                data-phase="p6"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Enable Windows Hello for Business (passwordless)
+                  </div>
+                  <div class="st-desc">
+                    Intune → Devices → Enrollment → Windows Hello for Business ·
+                    Require TPM · PIN min 8 · Enable biometrics · Anti-spoofing
+                    required · Enable FIDO2 in Entra ID auth methods
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-intune">Intune</span
+                  ><span class="st-effort">15 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p6')"
+                data-phase="p6"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Create Windows Update rings (3 rings)
+                  </div>
+                  <div class="st-desc">
+                    Ring 1 IT (0-day deferral) · Ring 2 Early (7-day quality,
+                    30-day feature) · Ring 3 General (14-day quality, 60-day
+                    feature) · Auto-install at maintenance time · Active hours
+                    8AM-6PM
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-intune">Intune</span
+                  ><span class="st-effort">20 min</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="phase-block" id="phase-7">
+          <div class="ph-head" onclick="togglePhase('phase-7')">
+            <div class="ph-num" style="background: #0277bd">7</div>
+            <div class="ph-info">
+              <div class="ph-name">
+                Governance & compliance — Purview + Teams + SharePoint
+              </div>
+              <div class="ph-sub">Week 4-5 · Can run parallel to Phase 6</div>
+            </div>
+            <div class="ph-right">
+              <div class="ph-mini-bar">
+                <div
+                  class="ph-mini-fill"
+                  id="bar-p7"
+                  style="width: 0%; background: #0277bd"
+                ></div>
+              </div>
+              <span class="ph-prog" id="prog-p7">0/7</span>
+              <span class="ph-chev">▾</span>
+            </div>
+          </div>
+          <div class="ph-body">
+            <div class="dep-note">
+              Parallel to Phase 6 · No hard dependencies · Purview actions need
+              Global Admin or Compliance Admin role
+            </div>
+            <div class="step-list">
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p7')"
+                data-phase="p7"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">Create Microsoft Purview DLP policy</div>
+                  <div class="st-desc">
+                    compliance.microsoft.com → DLP → Create policy · Detect
+                    sensitive data (Egyptian NID, credit card, financial) ·
+                    Block external sharing · Notify user + admin on violation
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-purview">Purview</span
+                  ><span class="st-effort">30 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p7')"
+                data-phase="p7"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Create sensitivity labels (4 labels)
+                  </div>
+                  <div class="st-desc">
+                    Public → Internal → Confidential → Highly Confidential ·
+                    Apply encryption + header/footer on Confidential+ · Enable
+                    auto-labeling for sensitive data patterns
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-purview">Purview</span
+                  ><span class="st-effort">45 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p7')"
+                data-phase="p7"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Configure SharePoint external sharing settings
+                  </div>
+                  <div class="st-desc">
+                    SharePoint Admin Center → Sharing · External sharing: New
+                    and existing guests (sign-in required) · Default link:
+                    People in your org only · OneDrive: Same or more restrictive
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-purview">SharePoint</span
+                  ><span class="st-effort">10 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p7')"
+                data-phase="p7"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">Configure Teams governance</div>
+                  <div class="st-desc">
+                    Restrict team creation to approved group · Guest access:
+                    approved domains only · Block third-party app installs · Set
+                    M365 Groups expiration: 180 days · External federation:
+                    specific domains only
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-purview">Teams</span
+                  ><span class="st-effort">20 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p7')"
+                data-phase="p7"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">Create retention policies</div>
+                  <div class="st-desc">
+                    Exchange email: keep 3 years · Teams messages: keep 3 years
+                    · SharePoint + OneDrive: keep 1 year after deletion · Delete
+                    after retention period ends
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-purview">Purview</span
+                  ><span class="st-effort">20 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p7')"
+                data-phase="p7"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">Create audit log alert policies</div>
+                  <div class="st-desc">
+                    Alert: Mass file download (50+ files) · Alert: External
+                    sharing of sensitive files · Alert: Admin role granted ·
+                    Alert: Break-glass account sign-in → immediate email to IT
+                    admin
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-purview">Purview</span
+                  ><span class="st-effort">20 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p7')"
+                data-phase="p7"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Restrict service accounts + shared mailboxes
+                  </div>
+                  <div class="st-desc">
+                    Service accounts: block interactive sign-in · Shared
+                    mailboxes: block direct login (access via delegation only) ·
+                    Create CA filter policy for service accounts
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-entra">Entra ID</span
+                  ><span class="st-effort">15 min</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="phase-block" id="phase-8">
+          <div class="ph-head" onclick="togglePhase('phase-8')">
+            <div class="ph-num" style="background: #854f0b">8</div>
+            <div class="ph-info">
+              <div class="ph-name">
+                Hardening + monitoring + ongoing operations
+              </div>
+              <div class="ph-sub">
+                Week 5+ · Continuous · SOC monitoring routine
+              </div>
+            </div>
+            <div class="ph-right">
+              <div class="ph-mini-bar">
+                <div
+                  class="ph-mini-fill"
+                  id="bar-p8"
+                  style="width: 0%; background: #854f0b"
+                ></div>
+              </div>
+              <span class="ph-prog" id="prog-p8">0/3</span>
+              <span class="ph-chev">▾</span>
+            </div>
+          </div>
+          <div class="ph-body">
+            <div class="dep-note">
+              Requires all previous phases complete · Ongoing — never fully done
+            </div>
+            <div class="step-list">
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p8')"
+                data-phase="p8"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Launch Attack Simulation — first phishing campaign
+                  </div>
+                  <div class="st-desc">
+                    security.microsoft.com → Attack simulation training ·
+                    Technique: Credential harvest · Payload: Microsoft password
+                    expiry · All users · Auto-assign training to clickers ·
+                    Repeat quarterly · Target: click rate under 5%
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-defender">Defender</span
+                  ><span class="st-effort">30 min</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p8')"
+                data-phase="p8"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">Configure backup strategy</div>
+                  <div class="st-desc">
+                    Option A: Enable Microsoft 365 Backup (native, paid add-on)
+                    · Option B: Deploy Veeam Backup for M365 or Acronis · Cover:
+                    Exchange, OneDrive, SharePoint, Teams messages · Test
+                    restore procedure quarterly
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-free">Backup</span
+                  ><span class="st-effort">1-2 days</span>
+                </div>
+              </div>
+              <div
+                class="step-item"
+                onclick="toggle(this, 'p8')"
+                data-phase="p8"
+              >
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">
+                    Document IR playbooks + set SOC monitoring routine
+                  </div>
+                  <div class="st-desc">
+                    Write: compromised account playbook + ransomware playbook ·
+                    Daily 10min: check Defender incidents, failed MFA spikes,
+                    email threats · Weekly 30min: Secure Score, vulnerability
+                    management, ASR audit · Check security.microsoft.com every
+                    morning
+                  </div>
+                </div>
+                <div class="st-right">
+                  <span class="st-badge b-free">IR Plan</span
+                  ><span class="st-effort">2 hours</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+        <div class="phase-block" id="phase-9">
+          <div class="ph-head" onclick="togglePhase('phase-9')">
+            <div class="ph-num" style="background: #00695c">9</div>
+            <div class="ph-info">
+              <div class="ph-name">Zero Trust Network — VPN replacement &amp; private access</div>
+              <div class="ph-sub">Requires Phase 1 + Phase 3 complete · Global Secure Access · Entra Private Access</div>
+            </div>
+            <div class="ph-right">
+              <div class="ph-mini-bar">
+                <div class="ph-mini-fill" id="bar-p9" style="width: 0%; background: #00695c"></div>
+              </div>
+              <span class="ph-prog" id="prog-p9">0/7</span>
+              <span class="ph-chev">▾</span>
+            </div>
+          </div>
+          <div class="ph-body">
+            <div class="dep-note">⚠ Requires Phase 1 (MFA + CA) and Phase 3 (Intune enrolled devices) to be complete first</div>
+            <div class="step-list">
+              <div class="step-item" onclick="toggle(this, 'p9')" data-phase="p9">
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">Enable Microsoft Entra Private Access</div>
+                  <div class="st-desc">entra.microsoft.com → Global Secure Access → Get started → Activate Private Access · Replaces VPN with identity-aware per-app proxy</div>
+                </div>
+                <div class="st-right"><span class="st-badge b-entra">Entra GSA</span><span class="st-effort">20 min</span></div>
+              </div>
+              <div class="step-item" onclick="toggle(this, 'p9')" data-phase="p9">
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">Deploy Global Secure Access client on all devices</div>
+                  <div class="st-desc">Global Secure Access → Client download → Deploy via Intune as Win32 app · Replaces VPN client on every managed device</div>
+                </div>
+                <div class="st-right"><span class="st-badge b-intune">Intune</span><span class="st-effort">45 min</span></div>
+              </div>
+              <div class="step-item" onclick="toggle(this, 'p9')" data-phase="p9">
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">Configure Private DNS suffixes</div>
+                  <div class="st-desc">Global Secure Access → Private Access → Private DNS → Add internal DNS suffixes (e.g. corp.eldib.local) · Internal hostnames resolve from anywhere</div>
+                </div>
+                <div class="st-right"><span class="st-badge b-dns">DNS</span><span class="st-effort">15 min</span></div>
+              </div>
+              <div class="step-item" onclick="toggle(this, 'p9')" data-phase="p9">
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">Define Quick Access app segments</div>
+                  <div class="st-desc">Global Secure Access → Private Access → Quick Access → Add FQDNs/IP ranges per app · Micro-segmentation: users reach only their specific apps</div>
+                </div>
+                <div class="st-right"><span class="st-badge b-entra">Entra GSA</span><span class="st-effort">30 min</span></div>
+              </div>
+              <div class="step-item" onclick="toggle(this, 'p9')" data-phase="p9">
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">Apply Conditional Access policy to Private Access</div>
+                  <div class="st-desc">Entra ID → CA → New policy → Target: All Private Access apps → Require MFA + Compliant device · Identity + device gated private apps</div>
+                </div>
+                <div class="st-right"><span class="st-badge b-ca">CA Policy</span><span class="st-effort">20 min</span></div>
+              </div>
+              <div class="step-item" onclick="toggle(this, 'p9')" data-phase="p9">
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">Enable Microsoft Entra Internet Access</div>
+                  <div class="st-desc">Global Secure Access → Activate Internet Access → Web content filtering → Block: Malware, Phishing, Adult · Cloud SWG replaces on-prem web proxy</div>
+                </div>
+                <div class="st-right"><span class="st-badge b-entra">Entra GSA</span><span class="st-effort">25 min</span></div>
+              </div>
+              <div class="step-item" onclick="toggle(this, 'p9')" data-phase="p9">
+                <div class="chk"><span class="chk-mark">✓</span></div>
+                <div class="st-body">
+                  <div class="st-name">Configure network segmentation &amp; block lateral movement</div>
+                  <div class="st-desc">GSA → Traffic forwarding → confirm only app segments forwarded · Intune → Endpoint Security → Firewall → Block inbound between workstations</div>
+                </div>
+                <div class="st-right"><span class="st-badge b-intune">Intune</span><span class="st-effort">30 min</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-stepbystep" style="display:none">
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px;">
+          Exact click-by-click configuration steps for every action across all 9 phases. Follow in order — each phase builds on the previous.
+        </div>
+
+        <!-- Phase filter pills -->
+        <div class="filter-row" id="sbs-filters">
+          <button class="fr-btn active" onclick="filterSbs('all',this)">All phases</button>
+          <button class="fr-btn" onclick="filterSbs('p0',this)" style="border-color:#444441;color:#9e9e9e">Phase 0</button>
+          <button class="fr-btn" onclick="filterSbs('p1',this)" style="border-color:#185fa5;color:#64b5f6">Phase 1</button>
+          <button class="fr-btn" onclick="filterSbs('p2',this)" style="border-color:#6a1b9a;color:#ce93d8">Phase 2</button>
+          <button class="fr-btn" onclick="filterSbs('p3',this)" style="border-color:#639922;color:#aed581">Phase 3</button>
+          <button class="fr-btn" onclick="filterSbs('p4',this)" style="border-color:#0f6e56;color:#4db6ac">Phase 4</button>
+          <button class="fr-btn" onclick="filterSbs('p5',this)" style="border-color:#e65100;color:#ffb74d">Phase 5</button>
+          <button class="fr-btn" onclick="filterSbs('p6',this)" style="border-color:#185fa5;color:#64b5f6">Phase 6</button>
+          <button class="fr-btn" onclick="filterSbs('p7',this)" style="border-color:#0277bd;color:#81d4fa">Phase 7</button>
+          <button class="fr-btn" onclick="filterSbs('p8',this)" style="border-color:#854f0b;color:#ffcc80">Phase 8</button>
+          <button class="fr-btn" onclick="filterSbs('p9',this)" style="border-color:#00695c;color:#80cbc4">Phase 9</button>
+        </div>
+
+        <div id="sbs-list"></div>
+      </div>
+
+      <div id="view-concepts" style="display: none">
+        <div
+          style="
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: var(--color-text-secondary);
+          "
+        >
+          How each concept depends on and enables the next. Everything flows
+          from Identity (Phase 1) as the foundation.
+        </div>
+        <div class="concept-grid">
+          <div class="concept-card">
+            <div class="cc-title" style="color: #185fa5">
+              Identity layer (Phases 0-1)
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #185fa5"></div>
+              <span
+                >Break-glass accounts are the safety net for every other
+                change</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #185fa5"></div>
+              <span
+                >MFA is the prerequisite — without it, device join has no
+                identity assurance</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #185fa5"></div>
+              <span
+                >Legacy auth block removes the MFA bypass — do it early</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #185fa5"></div>
+              <span
+                >SSPR + Password Protection reduce helpdesk load
+                immediately</span
+              >
+            </div>
+          </div>
+          <div class="concept-card">
+            <div class="cc-title" style="color: #6a1b9a">
+              Email trust layer (Phase 2)
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #6a1b9a"></div>
+              <span>SPF tells the world who can send as your domain</span>
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #6a1b9a"></div>
+              <span>DKIM signs each email so tampering is detectable</span>
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #6a1b9a"></div>
+              <span
+                >DMARC ties SPF+DKIM and enforces the policy
+                (quarantine/reject)</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #6a1b9a"></div>
+              <span
+                >Defender email policies protect inbound — DNS records protect
+                outbound reputation</span
+              >
+            </div>
+          </div>
+          <div class="concept-card">
+            <div class="cc-title" style="color: #639922">
+              Device trust layer (Phases 3-4)
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #639922"></div>
+              <span
+                >Entra ID join = device has a cryptographic identity in your
+                tenant</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #639922"></div>
+              <span
+                >Intune compliance = device state is continuously verified
+                against policy</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #639922"></div>
+              <span
+                >KFM + storage lockdown = data never touches local disk
+                unprotected</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #639922"></div>
+              <span
+                >MAM wraps mobile apps so corporate data stays inside managed
+                containers</span
+              >
+            </div>
+          </div>
+          <div class="concept-card">
+            <div class="cc-title" style="color: #e65100">
+              Endpoint protection layer (Phase 5)
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #e65100"></div>
+              <span
+                >AV + cloud protection = known threats blocked at
+                execution</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #e65100"></div>
+              <span
+                >ASR rules = attacker techniques (macros, LSASS) blocked at the
+                OS level</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #e65100"></div>
+              <span
+                >CFA = ransomware cannot encrypt your files even if it
+                runs</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #e65100"></div>
+              <span
+                >EDR = visibility and auto-remediation when something gets
+                through</span
+              >
+            </div>
+          </div>
+          <div class="concept-card">
+            <div class="cc-title" style="color: #185fa5">
+              Access enforcement layer (Phase 6)
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #185fa5"></div>
+              <span
+                >CA-004 without MFA fallback = only managed laptops get in,
+                period</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #185fa5"></div>
+              <span
+                >Token protection = stolen tokens cannot be replayed on another
+                device</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #185fa5"></div>
+              <span
+                >Windows Hello = passwords eliminated from the laptop sign-in
+                flow</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #185fa5"></div>
+              <span
+                >Update rings = vulnerabilities patched before attackers can
+                exploit them</span
+              >
+            </div>
+          </div>
+          <div class="concept-card">
+            <div class="cc-title" style="color: #0277bd">
+              Data & compliance layer (Phase 7)
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #0277bd"></div>
+              <span
+                >DLP = even if someone tries to email sensitive data out, it's
+                blocked</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #0277bd"></div>
+              <span
+                >Sensitivity labels = data carries its own access rules wherever
+                it travels</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #0277bd"></div>
+              <span
+                >Retention = data preserved for legal/regulatory
+                requirements</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #0277bd"></div>
+              <span
+                >Audit alerts = you know the moment something abnormal
+                happens</span
+              >
+            </div>
+          </div>
+          <div class="concept-card">
+            <div class="cc-title" style="color: #854f0b">
+              Human + resilience layer (Phase 8)
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #854f0b"></div>
+              <span
+                >Attack simulator = measure and reduce human risk with real
+                phishing tests</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #854f0b"></div>
+              <span
+                >Backup = last line of defense when everything else fails</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #854f0b"></div>
+              <span
+                >IR playbooks = pre-decided responses so you act fast, not slow,
+                in a crisis</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #854f0b"></div>
+              <span
+                >SOC monitoring = continuous detection of what the preventive
+                controls miss</span
+              >
+            </div>
+          </div>
+          <div class="concept-card">
+            <div class="cc-title" style="color: #00695c">Zero Trust Network (Phase 9)</div>
+            <div class="cc-row"><div class="cc-dot" style="background: #00695c"></div><span>Private Access = replace VPN with per-app identity-aware tunnels</span></div>
+            <div class="cc-row"><div class="cc-dot" style="background: #00695c"></div><span>GSA client = lightweight agent on every device, no VPN client needed</span></div>
+            <div class="cc-row"><div class="cc-dot" style="background: #00695c"></div><span>App segments = micro-segmentation so users reach only their specific apps</span></div>
+            <div class="cc-row"><div class="cc-dot" style="background: #00695c"></div><span>Internet Access = cloud SWG filters all outbound web traffic at identity layer</span></div>
+            <div class="cc-row"><div class="cc-dot" style="background: #00695c"></div><span>Firewall policy = blocks lateral movement if a device is compromised</span></div>
+          </div>
+          <div class="concept-card">
+            <div class="cc-title">Why order matters</div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #e24b4a"></div>
+              <span
+                >MFA before device join — identity assurance must precede device
+                trust</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #e24b4a"></div>
+              <span
+                >KFM before CA-004 tighten — data must be safe before access is
+                blocked</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #e24b4a"></div>
+              <span
+                >ASR audit before block — one wrong rule stops Office from
+                working</span
+              >
+            </div>
+            <div class="cc-row">
+              <div class="cc-dot" style="background: #e24b4a"></div>
+              <span
+                >DMARC none before reject — verify all senders before
+                enforcing</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-pending" style="display: none">
+        <div
+          style="
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-bottom: 10px;
+          "
+        >
+          Showing only uncompleted steps across all phases. Check items off in
+          the All phases view.
+        </div>
+        <div id="pending-list"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="leg-item">
+        <div class="leg-dot" style="background: #444441"></div>
+        Phase 0: Foundation
+      </div>
+      <div class="leg-item">
+        <div class="leg-dot" style="background: #185fa5"></div>
+        Identity / CA
+      </div>
+      <div class="leg-item">
+        <div class="leg-dot" style="background: #6a1b9a"></div>
+        Email auth
+      </div>
+      <div class="leg-item">
+        <div class="leg-dot" style="background: #639922"></div>
+        Device
+      </div>
+      <div class="leg-item">
+        <div class="leg-dot" style="background: #e65100"></div>
+        Defender
+      </div>
+      <div class="leg-item">
+        <div class="leg-dot" style="background: #0277bd"></div>
+        Compliance
+      </div>
+      <div class="leg-item">
+        <div class="leg-dot" style="background: #854f0b"></div>
+        Operations
+      </div>
+      <div class="leg-item">
+        <div class="leg-dot" style="background: #00695c"></div>
+        Zero Trust Network
+      </div>
+    </div>
+
+    <script>
+      const phases = {
+        p0: { total: 3, color: "#444441" },
+        p1: { total: 8, color: "#185FA5" },
+        p2: { total: 5, color: "#6a1b9a" },
+        p3: { total: 7, color: "#639922" },
+        p4: { total: 7, color: "#0F6E56" },
+        p5: { total: 7, color: "#e65100" },
+        p6: { total: 7, color: "#185FA5" },
+        p7: { total: 7, color: "#0277bd" },
+        p8: { total: 3, color: "#854F0B" },
+        p9: { total: 7, color: "#00695c" },
+      };
+      const scoreMap = {
+        p0: 2,
+        p1: 18,
+        p2: 6,
+        p3: 10,
+        p4: 8,
+        p5: 12,
+        p6: 12,
+        p7: 6,
+        p8: 4,
+        p9: 8,
+      };
+      const counts = {};
+      Object.keys(phases).forEach((p) => (counts[p] = 0));
+
+      function toggle(el, phase) {
+        el.classList.toggle("done");
+        counts[phase] = document.querySelectorAll(
+          `.step-item.done[data-phase="${phase}"]`,
+        ).length;
+        updateProgress(phase);
+        updateTotals();
+        if (document.getElementById("view-pending").style.display !== "none")
+          buildPending();
+      }
+
+      function updateProgress(phase) {
+        const total = phases[phase].total;
+        const done = counts[phase];
+        const pct = Math.round((done / total) * 100);
+        const bar = document.getElementById("bar-" + phase);
+        const prog = document.getElementById("prog-" + phase);
+        if (bar) {
+          bar.style.width = pct + "%";
+        }
+        if (prog) {
+          prog.textContent = done + "/" + total;
+        }
+      }
+
+      function updateTotals() {
+        const totalDone = Object.values(counts).reduce((a, b) => a + b, 0);
+        const totalAll = 54;
+        const pct = Math.round((totalDone / totalAll) * 100);
+        document.getElementById("stat-done").textContent = totalDone;
+        document.getElementById("stat-left").textContent = totalAll - totalDone;
+        document.getElementById("overall-bar").style.width = pct + "%";
+        document.getElementById("overall-pct").textContent = pct + "%";
+        let score = 22;
+        Object.keys(counts).forEach((p) => {
+          const phaseTotal = phases[p].total;
+          const phaseDone = counts[p];
+          score += Math.round((phaseDone / phaseTotal) * scoreMap[p]);
+        });
+        document.getElementById("stat-score").textContent = Math.min(score, 80);
+      }
+
+      function togglePhase(id) {
+        const block = document.getElementById(id);
+        block.classList.toggle("open");
+      }
+
+      function setView(name, btn) {
+        document.getElementById("view-phases").style.display = "none";
+        document.getElementById("view-concepts").style.display = "none";
+        document.getElementById("view-pending").style.display = "none";
+        document.getElementById("view-stepbystep").style.display = "none";
+        document.querySelectorAll(".vb").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (name === "phases") {
+          document.getElementById("view-phases").style.display = "block";
+        } else if (name === "concepts") {
+          document.getElementById("view-concepts").style.display = "block";
+        } else if (name === "pending") {
+          document.getElementById("view-pending").style.display = "block";
+          buildPending();
+        } else if (name === "stepbystep") {
+          document.getElementById("view-stepbystep").style.display = "block";
+          buildSbs("all");
+        }
+      }
+
+      // ── Step-by-step data ────────────────────────────────────────────────
+      const sbsData = [
+        // ── PHASE 0 ──────────────────────────────────────────────────────
+        { phase:"p0", color:"#444441", phaseLabel:"Phase 0 · Foundation", title:"Create 2 break-glass Global Admin accounts", badge:"Entra ID", effort:"15 min", goal:"Emergency accounts that are never locked out by CA policies — your safety net if all other admins get blocked.", steps:[
+          "Go to entra.microsoft.com → Users → New user → Create new user",
+          "Username: breakglass1@eldib.com (cloud-only, not synced from AD)",
+          "Assign role: Global Administrator",
+          "Leave MFA registration blank — do NOT register any MFA method",
+          "Repeat for breakglass2@eldib.com",
+          "Go to Entra ID → Security → Conditional Access → each CA policy → Exclude these 2 accounts",
+          "Store both passwords in a physical safe — not in a password manager",
+          "Set a sign-in alert: Azure Monitor or Logic App to email IT immediately on any sign-in from either account"
+        ]},
+        { phase:"p0", color:"#444441", phaseLabel:"Phase 0 · Foundation", title:"Enable Unified Audit Log", badge:"Purview", effort:"5 min", goal:"Records every admin and user action in M365 — required for forensics, compliance, and alert policies.", steps:[
+          "Go to compliance.microsoft.com",
+          "Left menu → Audit",
+          "If you see a banner 'Start recording user and admin activity' → click it",
+          "Wait up to 60 minutes for activation to complete",
+          "Verify: run a test search — select any date range → Search — results should appear"
+        ]},
+        { phase:"p0", color:"#444441", phaseLabel:"Phase 0 · Foundation", title:"Document tenant ID and all admin accounts", badge:"Free", effort:"10 min", goal:"You need the Tenant ID for many configurations. Having it documented avoids delays during incidents.", steps:[
+          "Go to entra.microsoft.com → Overview — copy the Tenant ID",
+          "Open a secure document (encrypted Word or KeePass)",
+          "Record: Tenant ID, Primary domain, break-glass account usernames + passwords, IT admin contact",
+          "Store the document in an encrypted location separate from M365 (e.g. offline USB or physical safe)",
+          "Share access with one trusted IT deputy"
+        ]},
+
+        // ── PHASE 1 ──────────────────────────────────────────────────────
+        { phase:"p1", color:"#185FA5", phaseLabel:"Phase 1 · Identity & MFA", title:"CA-003 — Require MFA for admin roles (enable immediately)", badge:"CA Policy", effort:"20 min", goal:"Admins are the highest-value targets. MFA on all admin roles blocks credential-based admin takeover.", steps:[
+          "Go to entra.microsoft.com → Security → Conditional Access → New policy",
+          "Name: CA-003 — Require MFA for admins",
+          "Users: Select 'Directory roles' → select ALL admin roles (Global Admin, User Admin, Exchange Admin, etc.)",
+          "Target resources: All cloud apps",
+          "Grant: Require multifactor authentication",
+          "Session: Sign-in frequency → 4 hours · Persistent browser: Never",
+          "Enable policy: ON (not report-only — do this now before anything else)",
+          "Test immediately: sign out and sign back in as an admin — you should be prompted for MFA"
+        ]},
+        { phase:"p1", color:"#185FA5", phaseLabel:"Phase 1 · Identity & MFA", title:"CA-001 — Block legacy authentication", badge:"CA Policy", effort:"15 min", goal:"Legacy protocols (ActiveSync, IMAP, POP3) cannot do MFA. Blocking them closes the most common bypass route.", steps:[
+          "Go to Conditional Access → New policy",
+          "Name: CA-001 — Block legacy auth",
+          "Users: All users (exclude break-glass accounts)",
+          "Target resources: All cloud apps",
+          "Conditions → Client apps → check 'Exchange ActiveSync clients' and 'Other clients'",
+          "Grant: Block access",
+          "Enable policy: Report-only first",
+          "Monitor for 7 days: CA → Insights & reporting — look for any legitimate blocked sign-ins",
+          "After 7 days with no legitimate blocks → switch to ON"
+        ]},
+        { phase:"p1", color:"#185FA5", phaseLabel:"Phase 1 · Identity & MFA", title:"CA-002 — Require MFA for all users", badge:"CA Policy", effort:"15 min", goal:"Ensures every user must verify identity with a second factor — the single most impactful security control.", steps:[
+          "Conditional Access → New policy",
+          "Name: CA-002 — Require MFA all users",
+          "Users: All users → Exclude: break-glass accounts + any service accounts",
+          "Target resources: All cloud apps",
+          "Grant: Require multifactor authentication",
+          "Enable policy: Report-only",
+          "Run report-only for 1 week → check sign-in logs for failures",
+          "Switch to ON after confirming all users can complete MFA"
+        ]},
+        { phase:"p1", color:"#185FA5", phaseLabel:"Phase 1 · Identity & MFA", title:"CA-008 — Sign-in frequency for admins", badge:"CA Policy", effort:"10 min", goal:"Forces admins to re-authenticate frequently so stolen tokens expire quickly.", steps:[
+          "Conditional Access → New policy",
+          "Name: CA-008 — Admin session controls",
+          "Users: Directory roles → all admin roles",
+          "Target resources: Create two sessions — (1) Azure Management + Admin portals: Every time (2) Office 365: 4 hours",
+          "Session: Persistent browser session → Never",
+          "Enable policy: ON"
+        ]},
+        { phase:"p1", color:"#185FA5", phaseLabel:"Phase 1 · Identity & MFA", title:"Enable Self-Service Password Reset (SSPR)", badge:"Entra ID", effort:"10 min", goal:"Lets users reset their own password securely — reduces helpdesk load and keeps accounts accessible.", steps:[
+          "Go to entra.microsoft.com → Password reset",
+          "Self-service password reset enabled: All",
+          "Authentication methods required: 2",
+          "Enable: Authenticator app (notification) + Email",
+          "Registration: Require users to register on next sign-in → Yes",
+          "Notifications: Notify users on password reset → Yes",
+          "Save"
+        ]},
+        { phase:"p1", color:"#185FA5", phaseLabel:"Phase 1 · Identity & MFA", title:"Configure Entra ID Password Protection", badge:"Entra ID", effort:"10 min", goal:"Blocks weak passwords and company-specific terms (like your own company name) from being used as passwords.", steps:[
+          "Go to entra.microsoft.com → Security → Authentication methods → Password protection",
+          "Lockout threshold: 10",
+          "Lockout duration (seconds): 120",
+          "Enforce custom list: Yes",
+          "Custom banned password list — add: Eldib, eldib123, Company2024, and any obvious company terms",
+          "Enable password protection in Windows Server AD: No (cloud-only for Business Premium)",
+          "Save"
+        ]},
+        { phase:"p1", color:"#185FA5", phaseLabel:"Phase 1 · Identity & MFA", title:"Configure Named Location — Allowed Countries", badge:"Entra ID", effort:"5 min", goal:"Defines which countries are approved so you can block all other sign-in locations in CA-005.", steps:[
+          "Go to entra.microsoft.com → Security → Named locations",
+          "New location → Countries location",
+          "Name: Allowed Countries",
+          "Add countries: Egypt + any other approved countries (e.g. UAE if staff travel there)",
+          "Include unknown countries/regions: No",
+          "Save"
+        ]},
+        { phase:"p1", color:"#185FA5", phaseLabel:"Phase 1 · Identity & MFA", title:"CA-005 — Block access from non-allowed countries", badge:"CA Policy", effort:"10 min", goal:"Stops sign-ins from countries your users never work from — blocks most automated credential spray attacks.", steps:[
+          "Conditional Access → New policy",
+          "Name: CA-005 — Block non-allowed countries",
+          "Users: All users (exclude break-glass)",
+          "Target resources: All cloud apps",
+          "Conditions → Locations → Include: Any location → Exclude: Allowed Countries (named location from previous step)",
+          "Grant: Block access",
+          "Enable policy: Report-only for 2 weeks",
+          "Review: look for any legitimate users who travel → add their countries to the named location",
+          "Switch to ON after 2 weeks"
+        ]},
+
+        // ── PHASE 2 ──────────────────────────────────────────────────────
+        { phase:"p2", color:"#6a1b9a", phaseLabel:"Phase 2 · Email Authentication", title:"Add SPF record to DNS", badge:"DNS", effort:"10 min", goal:"Tells receiving mail servers that only Microsoft is authorised to send email on behalf of your domain.", steps:[
+          "Log in to your DNS registrar (GoDaddy, Cloudflare, etc.)",
+          "Go to DNS management for your domain (eldib.com)",
+          "Add TXT record: Host: @ · Value: v=spf1 include:spf.protection.outlook.com -all · TTL: 3600",
+          "Save",
+          "Verify after propagation (up to 1 hour): go to mxtoolbox.com/spf → enter your domain → confirm pass"
+        ]},
+        { phase:"p2", color:"#6a1b9a", phaseLabel:"Phase 2 · Email Authentication", title:"Enable DKIM + add CNAME records", badge:"DNS", effort:"20 min", goal:"Cryptographically signs every outbound email so recipients can verify it was not tampered with in transit.", steps:[
+          "Go to security.microsoft.com → Email & collaboration → Policies & rules → Threat policies → DKIM",
+          "Select your domain → Enable",
+          "Copy the two CNAME values shown (selector1 and selector2)",
+          "Go to DNS registrar → add both CNAME records exactly as shown",
+          "Wait up to 48 hours for DNS propagation",
+          "Return to DKIM page and verify status shows 'Signing'",
+          "Test: send an email to a Gmail address → open email → Show original → look for dkim=pass"
+        ]},
+        { phase:"p2", color:"#6a1b9a", phaseLabel:"Phase 2 · Email Authentication", title:"Add DMARC record — p=none (monitor phase)", badge:"DNS", effort:"5 min", goal:"Instructs receiving servers to send you reports about who is sending email as your domain — first in monitor mode.", steps:[
+          "DNS registrar → add TXT record",
+          "Host: _dmarc · Value: v=DMARC1; p=none; rua=mailto:dmarc-reports@eldib.com; fo=1;",
+          "Create the mailbox dmarc-reports@eldib.com in M365 admin center first",
+          "Save DNS record · TTL: 3600",
+          "Verify at mxtoolbox.com/dmarc → should show p=none",
+          "Wait 2 weeks and check the reports arriving in the dmarc-reports mailbox"
+        ]},
+        { phase:"p2", color:"#6a1b9a", phaseLabel:"Phase 2 · Email Authentication", title:"Configure Defender email security policies", badge:"Defender", effort:"30 min", goal:"Adds Microsoft's AI-based anti-phishing, safe link rewriting, and attachment detonation on top of basic email filtering.", steps:[
+          "Go to security.microsoft.com → Email & collaboration → Policies & rules → Threat policies",
+          "Anti-phishing → Edit default policy: Phishing threshold: 3 (Aggressive) · Enable mailbox intelligence · Enable impersonation protection for your domain and key executives",
+          "Safe Attachments → Global settings → Turn on: Safe Attachments for SharePoint, OneDrive, Teams · Create policy: Action: Block · Redirect to: security-quarantine@eldib.com",
+          "Safe Links → Create policy: All users · On: Rewrite URLs · On: Check links in Office apps · On: Do not let users click through to original URL",
+          "Anti-spam → Edit inbound policy: Enable ZAP for phishing and spam · Bulk complaint level: 6",
+          "Save all policies"
+        ]},
+        { phase:"p2", color:"#6a1b9a", phaseLabel:"Phase 2 · Email Authentication", title:"Upgrade DMARC to p=quarantine then p=reject", badge:"DNS", effort:"5 min", goal:"Enforces the policy so emails failing SPF+DKIM are quarantined, then fully rejected — stops spoofed emails reaching inboxes.", steps:[
+          "After 2 weeks of p=none: review DMARC reports in dmarc-reports mailbox — confirm no legitimate senders are failing",
+          "Update DNS TXT _dmarc record: change p=none to p=quarantine",
+          "Wait 2 more weeks — monitor reports for any legitimate failures",
+          "If no legitimate failures → update DNS TXT _dmarc: change p=quarantine to p=reject",
+          "Final record: v=DMARC1; p=reject; rua=mailto:dmarc-reports@eldib.com; fo=1;"
+        ]},
+
+        // ── PHASE 3 ──────────────────────────────────────────────────────
+        { phase:"p3", color:"#639922", phaseLabel:"Phase 3 · Device Enrollment", title:"Configure Entra ID device settings", badge:"Entra ID", effort:"10 min", goal:"Controls who can join devices and ensures MFA is required at the moment of join — preventing unauthorised device registration.", steps:[
+          "Go to entra.microsoft.com → Devices → Device settings",
+          "Users may join devices to Azure AD: Selected → choose your IT Admins group",
+          "Require Multi-Factor Authentication to register or join devices: Yes",
+          "Maximum number of devices per user: 5",
+          "Local administrator settings → Enable Microsoft Entra Local Administrator Password Solution (LAPS): Yes",
+          "Save"
+        ]},
+        { phase:"p3", color:"#639922", phaseLabel:"Phase 3 · Device Enrollment", title:"Create Intune enrollment restrictions", badge:"Intune", effort:"10 min", goal:"Prevents personal (BYOD) Windows devices from enrolling — only corporate devices managed by IT can join.", steps:[
+          "Go to intune.microsoft.com → Devices → Enrollment → Enrollment restrictions",
+          "Click the Default restriction under Device type restrictions → Edit",
+          "Windows (MDM): Allow",
+          "Personally owned: Block (for Windows)",
+          "Minimum OS version: 10.0.19043 (Win10 21H2)",
+          "Save"
+        ]},
+        { phase:"p3", color:"#639922", phaseLabel:"Phase 3 · Device Enrollment", title:"Create Windows compliance policy", badge:"Intune", effort:"20 min", goal:"Defines what a 'compliant' device means — only compliant devices can access corporate data (enforced by CA-004).", steps:[
+          "intune.microsoft.com → Devices → Compliance → Create policy → Windows 10 and later",
+          "Name: Eldib-Windows-Compliance",
+          "Device Health: Require BitLocker · Require Secure Boot · Require code integrity",
+          "Device Properties: Minimum OS: 10.0.19043",
+          "System Security: Require Firewall · Require Antivirus · Require Antispyware · Require Defender real-time protection",
+          "Microsoft Defender: Require Microsoft Defender Antimalware",
+          "Actions for noncompliance: Mark device noncompliant: immediately · Send email to user: 1 day",
+          "Assign to: All devices (or Windows devices group)",
+          "Save"
+        ]},
+        { phase:"p3", color:"#639922", phaseLabel:"Phase 3 · Device Enrollment", title:"Create iOS + Android compliance policies", badge:"Intune", effort:"20 min", goal:"Ensures mobile phones accessing corporate email and Teams meet minimum security requirements.", steps:[
+          "intune.microsoft.com → Devices → Compliance → Create policy",
+          "iOS policy: Name: Eldib-iOS-Compliance · Min iOS: 16.0 · Jailbroken devices: Block · Require PIN: Yes, alphanumeric, min 6 chars · Max minutes locked before password: 5",
+          "Android policy: Name: Eldib-Android-Compliance · Min Android: 11.0 · Rooted devices: Block · Google Play Protect: Required · SafetyNet attestation: Basic integrity + certified · Encryption: Required",
+          "Assign both policies to All users",
+          "Save both"
+        ]},
+        { phase:"p3", color:"#639922", phaseLabel:"Phase 3 · Device Enrollment", title:"Pilot: join 3 test laptops to Entra ID", badge:"Pilot", effort:"30 min", goal:"Validates the join process works before rolling out to all users — catch issues on 3 machines, not 30.", steps:[
+          "On test laptop: Settings → Accounts → Access work or school → Connect",
+          "Click 'Join this device to Azure Active Directory'",
+          "Sign in with corporate credentials — MFA will be required",
+          "On the next screen select: join to Azure AD (not local domain)",
+          "Verify join: open Command Prompt → type: dsregcmd /status → confirm AzureAdJoined : YES",
+          "In Intune portal: verify device appears under Devices → All devices",
+          "Check compliance status — it may take 15 minutes to evaluate",
+          "Repeat on 2 more test devices"
+        ]},
+        { phase:"p3", color:"#639922", phaseLabel:"Phase 3 · Device Enrollment", title:"Roll out Entra ID join to all laptops", badge:"Entra ID", effort:"2 weeks", goal:"Gets every corporate laptop into Entra ID so Intune compliance policies apply and CA-004 can enforce device compliance.", steps:[
+          "Send user communication 1 week before: explain what will happen, what they need to do, and that IT will assist",
+          "For existing Windows devices: IT performs the join manually during a scheduled session (Settings → Accounts → Access work or school)",
+          "For new devices: configure Windows Autopilot — register device serial numbers in intune.microsoft.com → Devices → Enrollment → Windows Autopilot",
+          "Track progress: Intune → Devices → All devices → filter by Join type: Azure AD joined",
+          "Target: 90%+ enrolled before enabling CA-004 in block mode",
+          "Help any users who have issues before the CA-004 enforcement date"
+        ]},
+        { phase:"p3", color:"#639922", phaseLabel:"Phase 3 · Device Enrollment", title:"Configure Entra ID LAPS — local admin password rotation", badge:"Intune", effort:"15 min", goal:"Gives every device a unique, automatically rotating local admin password stored in Entra — eliminates shared local admin passwords that attackers use to move laterally.", steps:[
+          "intune.microsoft.com → Endpoint security → Account protection → Create policy",
+          "Platform: Windows 10 and later · Profile: Local admin password solution (Windows LAPS)",
+          "Backup directory: Azure Active Directory",
+          "Password age (days): 30",
+          "Password complexity: Large letters + small letters + numbers + special characters",
+          "Password length: 20",
+          "Assign to: All devices",
+          "Save",
+          "To retrieve a password: entra.microsoft.com → Devices → find device → Local administrator password"
+        ]},
+
+        // ── PHASE 4 ──────────────────────────────────────────────────────
+        { phase:"p4", color:"#0f6e56", phaseLabel:"Phase 4 · Data Protection", title:"Deploy OneDrive KFM policy (Intune Settings Catalog)", badge:"Intune", effort:"20 min", goal:"Silently moves Desktop, Documents, and Pictures to OneDrive — so no user data is ever lost if a device is wiped or stolen.", steps:[
+          "intune.microsoft.com → Devices → Configuration → Create → Settings catalog",
+          "Name: Eldib-OneDrive-KFM",
+          "Add settings: search 'OneDrive'",
+          "Set: 'Silently move Windows known folders to OneDrive' → Enabled · Enter your Tenant ID",
+          "Set: 'Silently sign in users to OneDrive with their Windows credentials' → Enabled",
+          "Set: 'Use OneDrive Files On-Demand' → Enabled",
+          "Set: 'Prevent users from redirecting their Windows known folders to their PC' → Enabled",
+          "Set: 'Block syncing personal OneDrive accounts' → Enabled",
+          "Assign to: All devices",
+          "Save"
+        ]},
+        { phase:"p4", color:"#0f6e56", phaseLabel:"Phase 4 · Data Protection", title:"Redirect Downloads folder via PowerShell script", badge:"Intune", effort:"15 min", goal:"KFM does not cover Downloads — this script redirects it to OneDrive so all downloaded files are also backed up.", steps:[
+          "Create a PowerShell script file (redirect-downloads.ps1):",
+          "Content: $OneDrivePath = (Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\OneDrive\\Accounts\\Business1').UserFolder; $NewDownloads = Join-Path $OneDrivePath 'Downloads'; New-Item -ItemType Directory -Force -Path $NewDownloads; [Environment]::SetFolderPath('Downloads', $NewDownloads)",
+          "intune.microsoft.com → Devices → Scripts → Add → Windows 10 and later",
+          "Name: Redirect Downloads to OneDrive",
+          "Upload the .ps1 file",
+          "Run script in logged on credentials context: Yes",
+          "Enforce script signature check: No",
+          "Run script in 64-bit PowerShell: Yes",
+          "Assign to: All users · Save"
+        ]},
+        { phase:"p4", color:"#0f6e56", phaseLabel:"Phase 4 · Data Protection", title:"Deploy USB block policy", badge:"Intune", effort:"15 min", goal:"Prevents users from copying data to USB drives — a major data exfiltration channel.", steps:[
+          "intune.microsoft.com → Devices → Configuration → Create → Settings catalog",
+          "Name: Eldib-USB-Block",
+          "Search setting: 'Removable Disk' → 'Removable Disks: Deny write access' → Enabled",
+          "Search: 'WPD Devices: Deny write access' → Enabled",
+          "Search: 'CD and DVD: Deny write access' → Enabled",
+          "Search: 'All Removable Storage: Deny all access' → Enabled",
+          "Assign to: All devices · Save",
+          "Note: if USB keyboards/mice stop working, scope this policy to exclude those device types"
+        ]},
+        { phase:"p4", color:"#0f6e56", phaseLabel:"Phase 4 · Data Protection", title:"Deploy Edge browser download control policy", badge:"Intune", effort:"15 min", goal:"Forces all browser downloads to go to the OneDrive Downloads folder and blocks upload to personal file-sharing sites.", steps:[
+          "intune.microsoft.com → Devices → Configuration → Create → Settings catalog",
+          "Name: Eldib-Edge-Downloads",
+          "Search: 'Default download directory' → set value to: ${OneDriveConsumerPath}\\Downloads (or hardcode the path)",
+          "Search: 'Ask where to save each file before downloading' → Disabled",
+          "Search: 'URL-keyed anti-phishing list' → add: wetransfer.com, gofile.io, mega.nz, sendspace.com",
+          "Assign to: All devices · Save"
+        ]},
+        { phase:"p4", color:"#0f6e56", phaseLabel:"Phase 4 · Data Protection", title:"Create App Protection Policy iOS", badge:"Intune MAM", effort:"25 min", goal:"Controls what corporate data can be copied, saved, or shared from Microsoft apps on personal iPhones — without enrolling the device.", steps:[
+          "intune.microsoft.com → Apps → App protection policies → Create policy → iOS/iPadOS",
+          "Name: Eldib-MAM-O365-iOS",
+          "Apps: Select: Outlook, Teams, OneDrive, Office, SharePoint",
+          "Data protection:",
+          "  - Backup org data to iTunes/iCloud: Block",
+          "  - Send org data to other apps: Policy managed apps only",
+          "  - Receive data from other apps: Policy managed apps only",
+          "  - Restrict cut/copy/paste: Policy managed apps with paste in",
+          "  - Screen capture: Block",
+          "  - Save copies of org data: Block (allow only OneDrive for Business)",
+          "Access requirements: PIN required: Yes · PIN type: Alphanumeric · Min PIN length: 6 · Max attempts before reset: 5",
+          "Conditional launch: Offline grace period: 720 min · Max OS version violations: wipe",
+          "Assign to: All users · Save"
+        ]},
+        { phase:"p4", color:"#0f6e56", phaseLabel:"Phase 4 · Data Protection", title:"Create App Protection Policy Android", badge:"Intune MAM", effort:"10 min", goal:"Same protection as iOS MAM but for Android devices — applies to both enrolled and unenrolled personal phones.", steps:[
+          "intune.microsoft.com → Apps → App protection policies → Create policy → Android",
+          "Name: Eldib-MAM-O365-Android",
+          "Same app selection as iOS policy: Outlook, Teams, OneDrive, Office, SharePoint",
+          "Duplicate all the same data protection settings from the iOS policy",
+          "Add Android-specific: Google backup: Block · Required SafetyNet evaluation type: Hardware backed key",
+          "Assign to: All users · Save"
+        ]},
+        { phase:"p4", color:"#0f6e56", phaseLabel:"Phase 4 · Data Protection", title:"Enable SharePoint unmanaged device restriction", badge:"SharePoint", effort:"5 min", goal:"Required for CA-006 to work — tells SharePoint to enforce limited access when a CA policy sends an 'app enforced restrictions' signal.", steps:[
+          "Go to admin.microsoft.com → SharePoint admin center",
+          "Left menu → Policies → Access control",
+          "Unmanaged devices → Allow limited, web-only access",
+          "Save",
+          "Note: This only takes effect once CA-006 is also configured in Phase 6"
+        ]},
+
+        // ── PHASE 5 ──────────────────────────────────────────────────────
+        { phase:"p5", color:"#e65100", phaseLabel:"Phase 5 · Endpoint Security", title:"Deploy Defender Antivirus policy", badge:"Defender", effort:"20 min", goal:"Configures Defender to maximum protection settings across all devices — beyond Windows defaults.", steps:[
+          "intune.microsoft.com → Endpoint security → Antivirus → Create policy",
+          "Platform: Windows 10, 11 and Windows Server · Profile: Microsoft Defender Antivirus",
+          "Name: Eldib-Defender-AV",
+          "Cloud protection level: High",
+          "Block at first sight: Allow (Yes)",
+          "Turn on behavior monitoring: Allow",
+          "Turn on real-time protection: Allow",
+          "Turn on network protection: Block mode",
+          "Turn on potentially unwanted app protection: Block",
+          "Signature update interval (hours): 4",
+          "Scan: Quick scan · Time: 2:00 AM",
+          "Assign to: All devices · Save"
+        ]},
+        { phase:"p5", color:"#e65100", phaseLabel:"Phase 5 · Endpoint Security", title:"Enable Tamper Protection", badge:"Defender", effort:"2 min", goal:"Prevents malware or a rogue admin from disabling Defender — locks all Defender settings against modification.", steps:[
+          "Go to security.microsoft.com",
+          "Left menu → Settings → Endpoints",
+          "Advanced features → scroll to 'Tamper Protection'",
+          "Toggle: On",
+          "Save preferences",
+          "Note: Once enabled, Defender settings cannot be changed except through the security portal"
+        ]},
+        { phase:"p5", color:"#e65100", phaseLabel:"Phase 5 · Endpoint Security", title:"Deploy Firewall policy", badge:"Defender", effort:"20 min", goal:"Ensures the Windows Firewall is always on and blocks unsolicited inbound connections on all network profiles.", steps:[
+          "intune.microsoft.com → Endpoint security → Firewall → Create policy",
+          "Platform: Windows · Profile: Windows Firewall",
+          "Name: Eldib-Firewall",
+          "Firewall enabled (Domain, Private, Public): Yes for all three",
+          "Default inbound action (all profiles): Block",
+          "Stealth mode (all profiles): Allow stealth mode",
+          "Public profile: Block unicast response to multicast broadcast: Yes",
+          "Also configure: security.microsoft.com → Settings → Endpoints → Web content filtering → Create policy",
+          "  Block categories: Adult content, Legal liability, Malware sites, Phishing, Proxy avoidance",
+          "Assign both policies to All devices · Save"
+        ]},
+        { phase:"p5", color:"#e65100", phaseLabel:"Phase 5 · Endpoint Security", title:"Onboard devices to EDR + auto-remediation", badge:"Defender", effort:"15 min", goal:"Connects devices to Defender's Endpoint Detection & Response engine so threats are automatically investigated and isolated.", steps:[
+          "intune.microsoft.com → Endpoint security → Endpoint detection and response → Create policy",
+          "Name: Eldib-EDR",
+          "Microsoft Defender for Endpoint client configuration package type: Auto from connector",
+          "Sample sharing: Send all files",
+          "Expedite telemetry reporting frequency: Yes",
+          "Also set: security.microsoft.com → Settings → Endpoints → Auto investigation → Auto-remediation level: Full — remediate threats automatically",
+          "Assign to: All devices · Save",
+          "Verify: Devices should appear in security.microsoft.com → Assets → Devices within 15 minutes"
+        ]},
+        { phase:"p5", color:"#e65100", phaseLabel:"Phase 5 · Endpoint Security", title:"Deploy ASR rules — critical 4 in Block immediately", badge:"Defender", effort:"20 min", goal:"Attack Surface Reduction rules block the most common malware techniques at the OS level before they can execute.", steps:[
+          "intune.microsoft.com → Endpoint security → Attack surface reduction → Create policy",
+          "Name: Eldib-ASR-Critical",
+          "Set these 4 to BLOCK immediately (they rarely cause false positives):",
+          "  - Block credential stealing from Windows local security authority subsystem: Block",
+          "  - Block executable content from email client and webmail: Block",
+          "  - Block untrusted and unsigned processes that run from USB: Block",
+          "  - Block persistence through WMI event subscription: Block",
+          "Set all other ASR rules to: Audit (not Block yet)",
+          "Assign to: All devices · Save"
+        ]},
+        { phase:"p5", color:"#e65100", phaseLabel:"Phase 5 · Endpoint Security", title:"Switch remaining ASR rules to Block (after 2-week audit)", badge:"Defender", effort:"30 min", goal:"After confirming the audit results show no false positives, enforce the full ASR ruleset to maximum protection.", steps:[
+          "Go to security.microsoft.com → Reports → Attack surface reduction rules",
+          "Review each rule that was in Audit mode — look for any legitimate apps being flagged",
+          "For any flagged legitimate app: add it as an exclusion in the ASR policy before switching to Block",
+          "Switch these to Block one by one (test after each):",
+          "  - Block Office apps from creating executable content",
+          "  - Block all Office apps from creating child processes",
+          "  - Block Office communication app from creating child processes",
+          "  - Block JavaScript or VBScript from launching downloaded executable content",
+          "  - Block execution of potentially obfuscated scripts",
+          "Update the Intune ASR policy — switch each from Audit to Block · Save"
+        ]},
+        { phase:"p5", color:"#e65100", phaseLabel:"Phase 5 · Endpoint Security", title:"Enable Controlled Folder Access", badge:"Defender", effort:"20 min", goal:"Prevents ransomware from encrypting files in protected folders — any unknown process trying to modify Desktop/Documents is blocked.", steps:[
+          "intune.microsoft.com → Endpoint security → Attack surface reduction → Edit the ASR policy",
+          "Controlled folder access: Audit (start here for 2 weeks)",
+          "Protected folders: add C:\\EldibData\\ if you have custom data paths",
+          "After 2 weeks: check security.microsoft.com → Reports → Controlled folder access for any blocked legitimate apps",
+          "Add exceptions: Microsoft Office apps, Adobe Acrobat, any legitimate apps that were blocked",
+          "Change Controlled folder access: Enabled (Block mode)",
+          "Save and push update"
+        ]},
+
+        // ── PHASE 6 ──────────────────────────────────────────────────────
+        { phase:"p6", color:"#185FA5", phaseLabel:"Phase 6 · Advanced CA + Hardening", title:"CA-004 — Remove MFA fallback (compliant device only)", badge:"CA Policy", effort:"10 min", goal:"After 90%+ devices are compliant, tighten CA-004 so ONLY managed compliant devices can access Office 365 — no MFA-only fallback.", steps:[
+          "Conditional Access → find CA-004 (your existing compliant device policy)",
+          "Edit the Grant conditions",
+          "Change from: Require compliant device OR Require hybrid Azure AD joined device OR Require MFA",
+          "Change to: Require compliant device OR Require hybrid Azure AD joined device (remove MFA option)",
+          "Enable policy: Report-only for 48 hours first",
+          "Check sign-in logs — confirm no compliant devices are being unexpectedly blocked",
+          "Switch to ON",
+          "Note: MFA is still enforced by CA-002 — this just removes the device compliance bypass"
+        ]},
+        { phase:"p6", color:"#185FA5", phaseLabel:"Phase 6 · Advanced CA + Hardening", title:"CA-006 — App enforced restrictions for unmanaged devices", badge:"CA Policy", effort:"15 min", goal:"Users on unmanaged devices (personal laptops) get read-only web-only access to SharePoint/Exchange — no download, no full client.", steps:[
+          "Conditional Access → New policy",
+          "Name: CA-006 — Unmanaged device restrictions",
+          "Users: All users",
+          "Target resources: Office 365 SharePoint Online + Exchange Online",
+          "Conditions → Filter for devices: device.isCompliant -ne True and device.trustType -ne 'ServerAD'",
+          "Session: Use app enforced restrictions · Persistent browser session: Never",
+          "Enable policy: ON (SharePoint setting from Phase 4 must be done first)",
+          "Test: sign in from a non-enrolled device → you should get web-only access with no download option"
+        ]},
+        { phase:"p6", color:"#185FA5", phaseLabel:"Phase 6 · Advanced CA + Hardening", title:"CA-009 — Never persistent browser on unmanaged devices", badge:"CA Policy", effort:"10 min", goal:"Forces sign-out when the browser closes on unmanaged devices — prevents access from shared or borrowed computers.", steps:[
+          "Conditional Access → New policy",
+          "Name: CA-009 — No persistent session unmanaged",
+          "Users: All users",
+          "Target resources: All cloud apps",
+          "Conditions → Filter for devices: device.isCompliant -ne True and device.trustType -ne 'ServerAD'",
+          "Session: Persistent browser session → Never",
+          "Enable policy: ON"
+        ]},
+        { phase:"p6", color:"#185FA5", phaseLabel:"Phase 6 · Advanced CA + Hardening", title:"CA-010 — Mobile app protection policy enforcement", badge:"CA Policy", effort:"10 min", goal:"Ensures mobile phones can only access O365 through apps that have MAM policies applied — no unenrolled browser access to corporate data.", steps:[
+          "Conditional Access → New policy",
+          "Name: CA-010 — Mobile MAM enforcement",
+          "Users: All users",
+          "Target resources: Office 365",
+          "Conditions → Device platforms: iOS + Android",
+          "Grant: Require approved client app AND Require app protection policy",
+          "Enable policy: ON",
+          "Prerequisite: Phase 4 MAM policies must be deployed first"
+        ]},
+        { phase:"p6", color:"#185FA5", phaseLabel:"Phase 6 · Advanced CA + Hardening", title:"CA-007 — Token protection on Windows", badge:"CA Policy", effort:"10 min", goal:"Binds authentication tokens to the specific device so stolen tokens cannot be replayed from another machine.", steps:[
+          "Conditional Access → New policy",
+          "Name: CA-007 — Token protection Windows",
+          "Users: All users",
+          "Target resources: Exchange Online + SharePoint Online",
+          "Conditions → Device platforms: Windows",
+          "Session: Require token protection for sign-in sessions",
+          "Enable policy: ON",
+          "Prerequisite: devices must be Entra joined with TPM — verify in Intune before enabling"
+        ]},
+        { phase:"p6", color:"#185FA5", phaseLabel:"Phase 6 · Advanced CA + Hardening", title:"Enable Windows Hello for Business (passwordless)", badge:"Intune", effort:"15 min", goal:"Replaces passwords with biometric or PIN authentication tied to the device TPM — phishing-resistant by design.", steps:[
+          "intune.microsoft.com → Devices → Enrollment → Windows Hello for Business",
+          "Configure Windows Hello for Business: Enabled",
+          "Require Trusted Platform Module (TPM): Yes",
+          "Minimum PIN length: 8",
+          "Maximum PIN length: 127",
+          "PIN expiration (days): 0 (never — PIN is device-bound, not a network credential)",
+          "Remember PIN history: 0",
+          "Allow biometric authentication: Yes",
+          "Use enhanced anti-spoofing: Required",
+          "Also enable in Entra: entra.microsoft.com → Security → Authentication methods → FIDO2 security key → Enable",
+          "Save"
+        ]},
+        { phase:"p6", color:"#185FA5", phaseLabel:"Phase 6 · Advanced CA + Hardening", title:"Create Windows Update rings", badge:"Intune", effort:"20 min", goal:"Staggers updates across IT → early adopters → all staff so a bad update never hits everyone at once.", steps:[
+          "intune.microsoft.com → Devices → Update rings for Windows 10 and later → Create profile",
+          "Ring 1 — IT team: Quality update deferral: 0 days · Feature update deferral: 0 days · Assign to: IT Admins group",
+          "Ring 2 — Early adopters: Quality update deferral: 7 days · Feature update deferral: 30 days · Assign to: Early adopters group",
+          "Ring 3 — General: Quality update deferral: 14 days · Feature update deferral: 60 days · Assign to: All users (exclude rings 1 & 2)",
+          "All rings: Active hours: 8 AM – 6 PM · Auto-install and restart: Yes · Delivery optimization: HTTP with peering",
+          "Save all three rings"
+        ]},
+
+        // ── PHASE 7 ──────────────────────────────────────────────────────
+        { phase:"p7", color:"#0277bd", phaseLabel:"Phase 7 · Governance & Compliance", title:"Create Microsoft Purview DLP policy", badge:"Purview", effort:"30 min", goal:"Detects and blocks sensitive data (national IDs, credit cards) from being emailed or shared externally.", steps:[
+          "Go to compliance.microsoft.com → Data loss prevention → Policies → Create policy",
+          "Template: Custom · Name: Eldib-DLP-Sensitive",
+          "Locations: Exchange email + SharePoint + OneDrive + Teams",
+          "Create rule: Name: Sensitive data external share",
+          "Conditions: Content contains: Egyptian National ID + Credit card number + SWIFT code",
+          "Actions: Restrict access → Block only external users from accessing content",
+          "User notifications: Notify the user who sent/shared · Policy tips: Yes",
+          "User overrides: Allow with business justification · Incident reports: Send alert to admin",
+          "Mode: Test with policy tips for 1 week → then Enforce",
+          "Save"
+        ]},
+        { phase:"p7", color:"#0277bd", phaseLabel:"Phase 7 · Governance & Compliance", title:"Create sensitivity labels (4 labels)", badge:"Purview", effort:"45 min", goal:"Labels travel with documents wherever they go — controlling who can open, copy, print, or forward them.", steps:[
+          "compliance.microsoft.com → Information protection → Labels → Create label",
+          "Label 1: Public · No encryption · No header/footer · Auto-labeling: Off",
+          "Label 2: Internal · No encryption · Footer: 'Internal use only' · Auto-labeling: Off",
+          "Label 3: Confidential · Encryption: On · Assign permissions: all authenticated users can view, only staff can edit · Header: 'CONFIDENTIAL' in red · Auto-labeling: detect financial data patterns",
+          "Label 4: Highly Confidential · Encryption: On · Assign permissions: specific groups only · Header: 'HIGHLY CONFIDENTIAL' · Watermark: company name",
+          "Publish all labels: Information protection → Label policies → Publish labels → All users",
+          "Enable mandatory labeling: users must choose a label before saving/sending",
+          "Save"
+        ]},
+        { phase:"p7", color:"#0277bd", phaseLabel:"Phase 7 · Governance & Compliance", title:"Configure SharePoint external sharing settings", badge:"SharePoint", effort:"10 min", goal:"Controls who users can share SharePoint and OneDrive files with externally — restricts to known guests only.", steps:[
+          "Go to admin.microsoft.com → SharePoint admin center → Policies → Sharing",
+          "SharePoint: New and existing guests (guests must sign in)",
+          "OneDrive: Same as SharePoint or more restrictive",
+          "Default sharing link type: Specific people (only people the user specifies)",
+          "Default link permission: View",
+          "Advanced settings: Require sign-in with the same account sharing was sent to: Yes",
+          "Save"
+        ]},
+        { phase:"p7", color:"#0277bd", phaseLabel:"Phase 7 · Governance & Compliance", title:"Configure Teams governance", badge:"Teams", effort:"20 min", goal:"Prevents uncontrolled team sprawl and limits who external guests can be — reduces data leakage through Teams channels.", steps:[
+          "admin.microsoft.com → Teams admin center → Teams → Teams settings",
+          "Who can create teams: select a specific group (IT Admins or Team Owners group)",
+          "admin.microsoft.com → Teams admin center → Users → External access → Allow only specific domains (add approved partner domains)",
+          "Teams admin center → Org-wide settings → Guest access → On · But restrict: Guest can share files: Off · Guest can modify wiki: Off",
+          "entra.microsoft.com → Groups → Expiration → Enable Microsoft 365 Groups expiration → 180 days",
+          "Teams admin center → Teams apps → Permission policies → block third-party apps for regular users",
+          "Save all settings"
+        ]},
+        { phase:"p7", color:"#0277bd", phaseLabel:"Phase 7 · Governance & Compliance", title:"Create retention policies", badge:"Purview", effort:"20 min", goal:"Ensures business communications are kept for legal/regulatory requirements and deleted after the retention period.", steps:[
+          "compliance.microsoft.com → Data lifecycle management → Retention policies → New retention policy",
+          "Policy 1: Email retention · Name: Email-3yr · Locations: Exchange email (all users) · Retain for: 3 years · After retention: Delete",
+          "Policy 2: Teams retention · Name: Teams-3yr · Locations: Teams channel messages + Teams chats · Retain for: 3 years",
+          "Policy 3: SharePoint/OneDrive retention · Name: SPO-1yr-deletion · Locations: SharePoint + OneDrive · Retain for: 1 year after deletion",
+          "Save all three policies",
+          "Note: Retention policies take up to 7 days to apply across all mailboxes"
+        ]},
+        { phase:"p7", color:"#0277bd", phaseLabel:"Phase 7 · Governance & Compliance", title:"Create audit log alert policies", badge:"Purview", effort:"20 min", goal:"Sends an immediate email to IT when suspicious events happen — mass downloads, external shares, new admin roles, or break-glass account use.", steps:[
+          "compliance.microsoft.com → Audit → Alert policies → New alert policy",
+          "Alert 1: Mass file download · Activity: Downloaded file · Threshold: 50+ files in 5 minutes · Notify: IT admin email",
+          "Alert 2: External sensitive share · Activity: Shared file externally · Notify: IT admin",
+          "Alert 3: Admin role granted · Activity: Added member to role · Notify: IT admin",
+          "Alert 4 (most critical): Break-glass sign-in · Activity: User logged in · Users: breakglass1, breakglass2 only · Notify: IT admin immediately · Also configure via Entra ID → Diagnostic settings → send sign-in logs to email",
+          "Save all alerts"
+        ]},
+        { phase:"p7", color:"#0277bd", phaseLabel:"Phase 7 · Governance & Compliance", title:"Restrict service accounts + shared mailboxes", badge:"Entra ID", effort:"15 min", goal:"Service accounts that can't do MFA are a backdoor if they can sign in interactively — block interactive login for them.", steps:[
+          "List all service accounts and shared mailboxes in entra.microsoft.com → Users",
+          "For each shared mailbox: entra.microsoft.com → Users → select user → Edit → Block sign-in: Yes (shared mailboxes should be accessed via delegation, not direct login)",
+          "For service accounts that must sign in: create a CA policy targeting only service accounts → require a specific IP/named location as a condition",
+          "Conditional Access → New policy: Name: CA-Service-Accounts · Users: service accounts group · Condition: Locations: NOT your trusted IP → Block",
+          "Save"
+        ]},
+
+        // ── PHASE 8 ──────────────────────────────────────────────────────
+        { phase:"p8", color:"#854F0B", phaseLabel:"Phase 8 · Operations & Resilience", title:"Launch Attack Simulation — first phishing campaign", badge:"Defender", effort:"30 min", goal:"Measures how many users click phishing links and trains them with real simulations — reduces human risk.", steps:[
+          "Go to security.microsoft.com → Email & collaboration → Attack simulation training",
+          "Simulations → Launch a simulation",
+          "Technique: Credential harvest",
+          "Simulation name: Eldib-Phishing-Q1",
+          "Payload: select 'Microsoft account password reset' (very convincing template)",
+          "Target: All users",
+          "Training: Auto-assign training to users who click · Training due: 30 days",
+          "End date: 14 days from start",
+          "Launch",
+          "After simulation ends: review click rate, report to management, repeat quarterly",
+          "Target: reduce click rate to under 5%"
+        ]},
+        { phase:"p8", color:"#854F0B", phaseLabel:"Phase 8 · Operations & Resilience", title:"Configure backup strategy", badge:"Backup", effort:"1-2 days", goal:"Last line of defense — if ransomware encrypts everything or an admin accidentally deletes data, backup is how you recover.", steps:[
+          "Option A — Microsoft 365 Backup (native): admin.microsoft.com → Setup → Microsoft 365 Backup → Enable for Exchange, SharePoint, OneDrive (paid add-on ~$0.15/GB/month)",
+          "Option B — Third-party: deploy Veeam Backup for Microsoft 365 or Acronis Cyber Backup · Install on a server outside M365 · Connect with a dedicated backup service account",
+          "Coverage required: Exchange Online (all mailboxes) · OneDrive (all users) · SharePoint (all sites) · Teams messages",
+          "Configure retention: minimum 30-day backup retention",
+          "Test restore: restore a single email and a single file immediately after setup — confirm it works",
+          "Schedule quarterly restore tests — document the procedure"
+        ]},
+        { phase:"p8", color:"#854F0B", phaseLabel:"Phase 8 · Operations & Resilience", title:"Document IR playbooks + set SOC monitoring routine", badge:"IR Plan", effort:"2 hours", goal:"Pre-written response plans mean you act in minutes during an incident instead of spending hours figuring out what to do.", steps:[
+          "Write Compromised Account Playbook: (1) Immediately revoke all sessions in Entra → Users → Revoke sessions (2) Reset password (3) Disable account temporarily (4) Review sign-in logs for what was accessed (5) Re-enable with new credentials + re-verify MFA",
+          "Write Ransomware Playbook: (1) Isolate affected device in Intune → Devices → Isolate (2) Revoke network access (3) Open incident in Defender (4) Run full scan (5) Restore from backup (6) Report to management",
+          "Set daily SOC routine (10 min each morning): open security.microsoft.com → check Incidents & alerts → check failed MFA spikes in Entra sign-in logs → check Defender email threats",
+          "Set weekly SOC routine (30 min): check Secure Score for new recommendations → review Vulnerability management → review ASR audit report",
+          "Store playbooks in SharePoint in the IT Security folder — accessible offline too"
+        ]},
+
+        // ── PHASE 9 ──────────────────────────────────────────────────────
+        { phase:"p9", color:"#00695c", phaseLabel:"Phase 9 · Zero Trust Network", title:"Enable Microsoft Entra Private Access", badge:"Entra GSA", effort:"20 min", goal:"Activates the VPN-replacement engine in your tenant — routes traffic to internal apps through Entra's identity proxy instead of a full network tunnel.", steps:[
+          "Go to entra.microsoft.com → Global Secure Access (left menu)",
+          "Click: Get started",
+          "Under Private Access → click: Activate",
+          "Wait for activation to complete (2–5 minutes)",
+          "Verify: Global Secure Access → Dashboard should now show Private Access as Active",
+          "Note: You need Entra ID P1 — included in M365 Business Premium"
+        ]},
+        { phase:"p9", color:"#00695c", phaseLabel:"Phase 9 · Zero Trust Network", title:"Deploy Global Secure Access client on all devices", badge:"Intune", effort:"45 min", goal:"The GSA client is the lightweight software on each device that routes private traffic through Entra — replaces the VPN client entirely.", steps:[
+          "Go to entra.microsoft.com → Global Secure Access → Devices → Client download",
+          "Download the Windows GSA client installer (.msi or .exe)",
+          "Go to intune.microsoft.com → Apps → Windows → Add → App type: Windows app (Win32)",
+          "Package the installer as a .intunewin file using the Win32 Content Prep Tool",
+          "Upload to Intune: Name: Global Secure Access Client · Install command: msiexec /i GlobalSecureAccessClient.msi /quiet",
+          "Detection rule: File exists at C:\\Program Files\\Microsoft\\Global Secure Access Client",
+          "Assign to: All devices · Required (not available — force install)",
+          "Monitor: Apps → Monitor → App install status — wait for 'Installed' on all devices",
+          "Verify on a device: look for the GSA tray icon in the system tray"
+        ]},
+        { phase:"p9", color:"#00695c", phaseLabel:"Phase 9 · Zero Trust Network", title:"Configure Private DNS suffixes", badge:"DNS", effort:"15 min", goal:"Makes internal DNS names (like server.corp.eldib.local) resolve from anywhere through the Entra tunnel — without VPN.", steps:[
+          "Go to entra.microsoft.com → Global Secure Access → Private Access → Private DNS",
+          "Click: Add DNS suffix",
+          "Add your internal DNS suffix — e.g.: corp.eldib.local",
+          "Add your internal domain if different — e.g.: eldib.internal",
+          "Also add suffixes for any internal apps accessed by name",
+          "Specify your internal DNS server IP (e.g. 10.0.0.1 — your on-premises DNS server)",
+          "Save",
+          "Test: from a remote device (off the office network), open Command Prompt → nslookup internalserver.corp.eldib.local — should resolve"
+        ]},
+        { phase:"p9", color:"#00695c", phaseLabel:"Phase 9 · Zero Trust Network", title:"Define Quick Access app segments", badge:"Entra GSA", effort:"30 min", goal:"Publishes each internal app individually through Entra — users can only reach the specific apps defined here, not the full network.", steps:[
+          "Go to entra.microsoft.com → Global Secure Access → Private Access → Quick Access",
+          "Click: Add application segment",
+          "For each internal app, add a segment:",
+          "  - FQDN: e.g. finance-app.corp.eldib.local · Port: 443 · Protocol: TCP",
+          "  - FQDN: e.g. erp.corp.eldib.local · Port: 8080 · Protocol: TCP",
+          "  - IP range for any legacy app by IP: e.g. 10.0.1.50 · Port: 3389 (RDP)",
+          "Add all internal apps/servers your users need to reach",
+          "Save",
+          "Test from a remote device: try to reach each FQDN — it should work without a VPN client"
+        ]},
+        { phase:"p9", color:"#00695c", phaseLabel:"Phase 9 · Zero Trust Network", title:"Apply CA policy to Private Access apps", badge:"CA Policy", effort:"20 min", goal:"Without this, any authenticated user can reach your internal apps. This enforces MFA + compliant device before access is granted.", steps:[
+          "Go to entra.microsoft.com → Security → Conditional Access → New policy",
+          "Name: CA-011 — Zero Trust Private Access",
+          "Users: All users (exclude break-glass accounts)",
+          "Target resources: Select apps → search for 'All Private Access apps' or select your specific Quick Access app",
+          "Grant: Require multifactor authentication AND Require device to be marked as compliant",
+          "Enable policy: Report-only for 48 hours first",
+          "Test: confirm a compliant + MFA device can reach internal apps",
+          "Confirm: a non-compliant device is blocked even with valid credentials",
+          "Switch to: ON"
+        ]},
+        { phase:"p9", color:"#00695c", phaseLabel:"Phase 9 · Zero Trust Network", title:"Enable Microsoft Entra Internet Access", badge:"Entra GSA", effort:"25 min", goal:"Routes all outbound internet traffic through Microsoft's Secure Web Gateway — blocks malware, phishing, and inappropriate sites before traffic leaves the device.", steps:[
+          "Go to entra.microsoft.com → Global Secure Access → Get started",
+          "Under Internet Access → click: Activate",
+          "Go to: Global Secure Access → Security profiles → Baseline profile",
+          "Edit the baseline profile → Add policy: Web content filtering",
+          "Create a filtering policy: Name: Eldib-Web-Filter",
+          "Block these categories: Malware sites · Phishing · Adult content · Gambling · Anonymizer/Proxy bypass",
+          "Set policy priority: 100",
+          "Save",
+          "Assign the baseline profile to: All users",
+          "Verify: from a managed device, try to open a known malware test URL — should be blocked with a block page"
+        ]},
+        { phase:"p9", color:"#00695c", phaseLabel:"Phase 9 · Zero Trust Network", title:"Configure network segmentation & block lateral movement", badge:"Intune", effort:"30 min", goal:"Limits the blast radius if one device is compromised — attackers cannot reach other devices or servers on the same network segment.", steps:[
+          "Step 1 — Verify GSA traffic forwarding profile scope: entra.microsoft.com → Global Secure Access → Traffic forwarding profiles → Private access profile → confirm only your defined app segments are listed, not broad IP ranges like 10.0.0.0/8",
+          "Step 2 — Block workstation-to-workstation traffic: intune.microsoft.com → Endpoint security → Firewall → Create policy",
+          "Name: Eldib-Lateral-Movement-Block",
+          "Add firewall rules: Inbound — Block — all ports — source: local subnet — applies to Domain + Private profiles",
+          "Exception: allow traffic from specific management servers only (IT helpdesk IP)",
+          "Step 3 — Enable Microsoft Defender Network Protection: in the Defender AV policy → Network protection: Block mode (if not already set in Phase 5)",
+          "Step 4 — Test: from Device A, try to ping Device B on the same subnet — should be blocked. Try to reach your defined GSA app segments — should work.",
+          "Save all policies"
+        ]},
+      ];
+
+      let currentSbsPhase = "all";
+
+      function filterSbs(phase, btn) {
+        currentSbsPhase = phase;
+        document.querySelectorAll("#sbs-filters .fr-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        buildSbs(phase);
+      }
+
+      function buildSbs(phase) {
+        const container = document.getElementById("sbs-list");
+        const filtered = phase === "all" ? sbsData : sbsData.filter(s => s.phase === phase);
+        if (!filtered.length) { container.innerHTML = '<div style="padding:20px;color:var(--color-text-tertiary);font-size:12px;">No steps for this phase.</div>'; return; }
+
+        let html = "";
+        let lastPhase = null;
+        filtered.forEach((item, idx) => {
+          if (item.phase !== lastPhase) {
+            if (lastPhase !== null) html += "</div>";
+            html += `<div class="sbs-phase-group" data-phase="${item.phase}" style="margin-bottom:14px;">
+              <div style="font-size:11px;font-weight:600;color:${item.color};text-transform:uppercase;letter-spacing:0.5px;padding:6px 0 4px;">${item.phaseLabel}</div>`;
+            lastPhase = item.phase;
+          }
+          const stepNum = idx + 1;
+          html += `<div class="sbs-card" style="border:0.5px solid var(--color-border-tertiary);border-radius:8px;margin-bottom:8px;background:var(--color-background-primary);overflow:hidden;">
+            <div class="sbs-card-head" onclick="toggleSbs(this)" style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;cursor:pointer;background:var(--color-background-secondary);">
+              <div style="width:22px;height:22px;border-radius:50%;background:${item.color};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff;flex-shrink:0;margin-top:1px;">${stepNum}</div>
+              <div style="flex:1;">
+                <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);">${item.title}</div>
+                <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:2px;">🎯 ${item.goal}</div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;">
+                <span style="font-size:10px;padding:1px 6px;border-radius:8px;font-weight:500;background:var(--color-background-info);color:var(--color-text-info);">${item.badge}</span>
+                <span style="font-size:10px;color:var(--color-text-tertiary);">${item.effort}</span>
+              </div>
+            </div>
+            <div class="sbs-card-body" style="display:none;padding:10px 12px 12px;">
+              <div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.4px;">Configuration steps</div>
+              <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+                ${item.steps.map(s => `<li style="font-size:12px;color:var(--color-text-secondary);line-height:1.5;padding:4px 6px;background:var(--color-background-secondary);border-radius:4px;list-style-position:outside;">${s}</li>`).join("")}
+              </ol>
+            </div>
+          </div>`;
+        });
+        if (lastPhase !== null) html += "</div>";
+        container.innerHTML = html;
+      }
+
+      function toggleSbs(headEl) {
+        const body = headEl.nextElementSibling;
+        body.style.display = body.style.display === "none" ? "block" : "none";
+      }
+
+      function buildPending() {
+        const list = document.getElementById("pending-list");
+        const items = document.querySelectorAll(".step-item:not(.done)");
+        if (items.length === 0) {
+          list.innerHTML =
+            '<div style="padding:20px;text-align:center;font-size:13px;color:var(--color-text-success)">All steps complete! Target score: ~80/100</div>';
+          return;
+        }
+        list.innerHTML = "";
+        items.forEach((item) => {
+          const clone = item.cloneNode(true);
+          clone.addEventListener("click", () => {
+            const phase = item.dataset.phase;
+            toggle(item, phase);
+            buildPending();
+          });
+          list.appendChild(clone);
+        });
+      }
+
+      function resetAll() {
+        document
+          .querySelectorAll(".step-item.done")
+          .forEach((el) => el.classList.remove("done"));
+        Object.keys(counts).forEach((p) => (counts[p] = 0));
+        Object.keys(phases).forEach((p) => updateProgress(p));
+        updateTotals();
+        if (document.getElementById("view-pending").style.display !== "none")
+          buildPending();
+      }
+    </script>
+  </body>
+</html>
